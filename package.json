@@ -29,8 +29,8 @@
     "chalk": "~5.3.0",
     "commander": "~11.0.0",
     "uuid": "~9.0.1",
-    "vite": "~6.2.5",
-    "vitest": "~3.1.1"
+    "vite": "~6.2.7",
+    "vitest": "~3.1.4"
   },
   "workspaces": [
     "packages/mml-langium",

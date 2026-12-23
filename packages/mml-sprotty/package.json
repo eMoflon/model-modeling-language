@@ -13,12 +13,12 @@
     "sprotty-elk": "~1.2.0"
   },
   "devDependencies": {
-    "css-loader": "~7.1.1",
+    "css-loader": "~7.1.5",
     "file-loader": "~6.2.0",
     "source-map-loader": "~5.0.0",
     "style-loader": "~4.0.0",
-    "ts-loader": "~9.5.1",
-    "webpack": "~5.94.0",
+    "ts-loader": "~9.5.7",
+    "webpack": "~5.114.2",
     "webpack-cli": "~5.1.4"
   },
   "scripts": {
