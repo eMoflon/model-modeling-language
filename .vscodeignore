@@ -2,5 +2,8 @@
 .vscode-test/**
 .gitignore
 .git/**
+.dockerignore
+Dockerfile
+dist/**
 packages/**/*.ts
 examples/**

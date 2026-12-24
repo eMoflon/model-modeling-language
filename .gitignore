@@ -5,6 +5,7 @@
 !.vscode/tasks.json
 node_modules/
 out/
+/dist/
 static/bundle/
 static/monaco-editor-workers/
 static/worker/

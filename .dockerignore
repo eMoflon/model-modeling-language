@@ -1,0 +1,11 @@
+.git
+.idea
+.vscode
+**/node_modules
+**/out
+**/*.tsbuildinfo
+packages/mml-langium/src/language/generated
+packages/mml-langium/src/extension/generated
+packages/mml-langium/syntaxes
+dist
+*.vsix
