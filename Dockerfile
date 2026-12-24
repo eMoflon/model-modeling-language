@@ -1,4 +1,4 @@
-FROM node:22.12.0-bookworm AS build
+FROM node:24.22.3-bookworm AS build
 
 WORKDIR /workspace
 

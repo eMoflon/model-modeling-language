@@ -11,8 +11,9 @@
   "private": true,
   "engineStrict": true,
   "engines": {
-    "vscode": "^1.67.0",
-    "node": ">=22.12.0"
+    "vscode": "^1.149.0",
+    "node": ">=24.22.3",
+    "npm": ">=11.19.1"
   },
   "categories": [
     "Programming Languages"

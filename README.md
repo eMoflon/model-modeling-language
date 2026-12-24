@@ -28,7 +28,7 @@ With the help of Langium, four different products are provided:
 
 ## How to build
 
-Building this project requires Node.js >=22.12.0 and npm. Once you have those requirements installed, you can install the required node
+Building this project requires Node.js >=24.22.3 and npm >=11.19.1. Once you have those requirements installed, you can install the required node
 dependencies:
 
 ```shell
@@ -78,6 +78,8 @@ node ./out/language-server/main.js --stdio
 ```
 
 ## Using the VSCode Extension
+The extension requires VS Code 1.149.0 or newer.
+
 Open the Extensions tab and click on the three dots to open the context menu.
 Select "Install from VSIX..." and select the generated MML-VSIX file. Now the MML plugin will be
 installed and used automatically for _.mml_ files.
