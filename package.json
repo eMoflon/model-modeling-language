@@ -19,8 +19,9 @@
     "build:langium": "npm run build:dependencies --workspace packages/mml-langium",
     "build:sprotty": "npm run build --workspace packages/mml-sprotty",
     "vscode:prepublish": "npm run vscode:prepublish --workspace packages/mml-langium",
-    "package": "vsce package",
-    "build": "npm run build:sprotty && npm run build:langium && npm run package"
+    "package": "vsce package --no-dependencies",
+    "build": "npm run clean && npm run build:sprotty && npm run build:langium && npm run package",
+    "clean": "node -e \"require('node:fs').rmSync('out', { recursive: true, force: true })\""
   },
   "devDependencies": {
     "@types/node": "~24.19.5",

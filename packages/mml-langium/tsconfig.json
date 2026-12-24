@@ -6,12 +6,12 @@
       "ESNext",
       "DOM"
     ],
-    "outDir": "./../../out",
     "rootDir": "./src",
     "types": ["node"],
     "moduleResolution": "Node16",
     "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true
   },
   "include": [
     "src"

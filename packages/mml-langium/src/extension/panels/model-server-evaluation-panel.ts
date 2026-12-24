@@ -241,7 +241,7 @@ export class ModelServerEvaluationPanel {
             vscode.Uri.joinPath(this._extensionUri, "out", "extension", "webview", "index.wv.css")
         );
 
-        const codiconsUri = webview.asWebviewUri(vscode.Uri.joinPath(this._extensionUri, 'node_modules', '@vscode/codicons', 'dist', 'codicon.css'));
+        const codiconsUri = webview.asWebviewUri(vscode.Uri.joinPath(this._extensionUri, 'out', 'extension', 'webview', 'codicons', 'codicon.css'));
 
         const nonce = getNonce();
 

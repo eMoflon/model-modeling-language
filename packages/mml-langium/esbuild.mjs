@@ -1,10 +1,24 @@
 //@ts-check
 import * as esbuild from 'esbuild';
+import {copyFile, mkdir} from 'node:fs/promises';
 
 const watch = process.argv.includes('--watch');
 const minify = process.argv.includes('--minify');
 
 const success = watch ? 'Watch build succeeded' : 'Build succeeded';
+
+async function copyCodiconAssets() {
+    const codiconsDir = new URL('../../out/extension/webview/codicons/', import.meta.url);
+    await mkdir(codiconsDir, {recursive: true});
+    await copyFile(
+        new URL('../../node_modules/@vscode/codicons/dist/codicon.css', import.meta.url),
+        new URL('codicon.css', codiconsDir)
+    );
+    await copyFile(
+        new URL('../../node_modules/@vscode/codicons/dist/codicon.ttf', import.meta.url),
+        new URL('codicon.ttf', codiconsDir)
+    );
+}
 
 function getTime() {
     const date = new Date();
@@ -64,12 +78,29 @@ const webViewCtx = await esbuild.context({
     resolveExtensions: ['.ts', '.js', '.tsx']
 });
 
+const cliCtx = await esbuild.context({
+    entryPoints: ['src/cli/main.ts'],
+    outfile: '../../out/cli/main.js',
+    bundle: true,
+    target: 'node24',
+    format: 'esm',
+    platform: 'node',
+    sourcemap: !minify,
+    minify,
+    plugins
+});
+
 if (watch) {
+    await copyCodiconAssets();
     await ctx.watch();
     await webViewCtx.watch();
+    await cliCtx.watch();
 } else {
     await ctx.rebuild();
     await webViewCtx.rebuild();
+    await cliCtx.rebuild();
+    await copyCodiconAssets();
     ctx.dispose();
     webViewCtx.dispose();
+    cliCtx.dispose();
 }
