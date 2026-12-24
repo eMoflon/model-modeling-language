@@ -7,7 +7,7 @@ import {
     isGMChainStatement,
     TargetNode
 } from "../../language/generated/ast.js";
-import {v4} from "uuid";
+import {createUuid} from "../../shared/uuid.js";
 import {GraphManipulationLanguageServices} from "../../language/graph-manipulation-language-module.js";
 import {CancellationToken, CancellationTokenSource} from "vscode-languageserver";
 import {ModelServerConnector} from "../model-server-connector.js";
@@ -134,7 +134,7 @@ export class GMInterpreter {
     }
 
     private async buildDocument(code: string): Promise<BuildResult> {
-        const uuid = v4();
+        const uuid = createUuid();
         const uri = URI.parse(`memory:///${uuid}.gm`);
         const document = this._services.shared.workspace.LangiumDocumentFactory.fromString(code, uri);
         this._services.shared.workspace.LangiumDocuments.addDocument(document);

@@ -28,7 +28,7 @@ With the help of Langium, four different products are provided:
 
 ## How to build
 
-Langium requires Node.js >=14 and npm >=7. Once you have those requirements installed, you can install the required node
+Building this project requires Node.js >=22.12.0 and npm. Once you have those requirements installed, you can install the required node
 dependencies:
 
 ```shell
@@ -43,6 +43,16 @@ npm run build
 ```
 
 The language server and the CLI as well as the VSCode extension will be built.
+
+### Build with Docker
+
+To build the extension without installing Node.js locally, run:
+
+```shell
+docker build --output type=local,dest=dist .
+```
+
+The generated VSIX will be written to `dist`.
 
 ## Using the CLI
 
