@@ -7,6 +7,7 @@ import {ModelModelingLanguageSemanticTokenProvider} from "./model-modeling-langu
 import {ModelModelingLanguageCodeActionProvider} from "./model-modeling-language-code-action-provider.js";
 import {ModelModelingLanguageFormatter} from "./model-modeling-language-formatter.js";
 import {ModelModelingLanguageCompletionProvider} from "./model-modeling-language-completion-provider.js";
+import {ContextualKeywordTokenBuilder} from "./contextual-keyword-token-builder.js";
 
 /**
  * Declaration of custom services - add your own service classes here.
@@ -39,6 +40,9 @@ export type ModelModelingLanguageServices = LangiumServices & ModelModelingLangu
  * selected services, while the custom services must be fully specified.
  */
 export const ModelModelingLanguageModule: Module<ModelModelingLanguageServices, PartialLangiumServices & ModelModelingLanguageAddedServices> = {
+    parser: {
+        TokenBuilder: () => new ContextualKeywordTokenBuilder()
+    },
     validation: {
         ModelModelingLanguageValidator: (services) => new ModelModelingLanguageValidator(services),
     },

@@ -5,6 +5,7 @@ import {GraphManipulationLanguageCompletionProvider} from "./graph-manipulation-
 import {GraphManipulationLanguageSemanticTokenProvider} from "./graph-manipulation-language-semantic-token-provider.js";
 import {GraphManipulationLanguageFormatter} from "./graph-manipulation-language-formatter.js";
 import {GraphManipulationLanguageValidator} from "./graph-manipulation-language-validator.js";
+import {ContextualKeywordTokenBuilder} from "./contextual-keyword-token-builder.js";
 
 
 /**
@@ -36,6 +37,9 @@ export type GraphManipulationLanguageServices = LangiumServices & GraphManipulat
  * selected services, while the custom services must be fully specified.
  */
 export const GraphManipulationLanguageModule: Module<GraphManipulationLanguageServices, PartialLangiumServices & GraphManipulationLanguageAddedServices> = {
+    parser: {
+        TokenBuilder: () => new ContextualKeywordTokenBuilder()
+    },
     validation: {
         GraphManipulationLanguageValidator: (services) => new GraphManipulationLanguageValidator(services),
     },
