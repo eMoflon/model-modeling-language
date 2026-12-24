@@ -38,7 +38,7 @@ FunctionStatement:
     FunctionCall | FunctionMacroCall | FunctionAssignment | FunctionLoop;
 
 FunctionArgument:
-    ref=[Variable:ID] | value=Expression;
+    value=Expression;
 
 FunctionCall:
     func=[IFunction:ID] '(' (args+=FunctionArgument (',' args+=FunctionArgument)*)? ')';
@@ -53,7 +53,7 @@ ImplicitlyTypedValue:
     val=Expression;
 
 FunctionReturn:
-    'return' (var=[TypedVariable:ID]|val=ImplicitlyTypedValue);
+    'return' val=ImplicitlyTypedValue;
 
 FunctionLoop:
     'for' var=UntypedVariable 'in' lower=NUM ':' upper=NUM '{' (statements+=FunctionStatement)+ '}';

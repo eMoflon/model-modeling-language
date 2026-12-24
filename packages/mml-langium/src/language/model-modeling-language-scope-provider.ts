@@ -38,6 +38,7 @@ import {
     isMacroAttributeStatement,
     isModel,
     isQualifiedValueExpr,
+    isVariableValueExpr,
     TypedVariable,
     Variable
 } from "./generated/ast.js";
@@ -138,13 +139,12 @@ export class ModelModelingLanguageScopeProvider extends DefaultScopeProvider {
                 }
                 return EMPTY_SCOPE;
             }
-        } else if (isFunctionReturn(context.container)) {
-            if (context.property === "var") {
-                return ScopingUtils.computeCustomScope(this.getLocalInstanceVariablesInScope(context.container), this.descriptions, x => this.nameProvider.getName(x), x => x, this.createScope);
-            }
-        } else if (isFunctionArgument(context.container)) {
-            if (context.property === "ref") {
-                return ScopingUtils.computeCustomScope(this.getLocalInstanceVariablesInScope(context.container), this.descriptions, x => this.nameProvider.getName(x), x => x, this.createScope);
+        } else if (isVariableValueExpr(context.container) && context.property === "val") {
+            const functionArgument = getContainerOfType(context.container, isFunctionArgument);
+            const functionReturn = getContainerOfType(context.container, isFunctionReturn);
+            const functionScope = functionArgument ?? functionReturn;
+            if (functionScope != undefined) {
+                return ScopingUtils.computeCustomScope(this.getLocalInstanceVariablesInScope(functionScope), this.descriptions, x => this.nameProvider.getName(x), x => x, this.createScope);
             }
         } else if (isEnumValueExpr(context.container)) {
             //console.log(`[EVExp] isEnumValue | ${context.property}`);

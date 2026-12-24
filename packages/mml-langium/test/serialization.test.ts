@@ -103,4 +103,57 @@ describe('Serializer tests', () => {
 
         console.warn(serialization);
     });
+
+    test('passes class variables through function arguments and returns', async () => {
+        const serialization = await getSerialization(`
+        package A {
+            class Node {
+            }
+
+            class Link {
+                reference A.Node target;
+            }
+        }
+
+        macro CreateNode[] {
+            A.Node node {
+            }
+        }
+
+        macro CreateLink[A.Node target] {
+            A.Link link {
+                target -> target
+            }
+        }
+
+        function forward(A.Node value) returns A.Node {
+            return value
+        }
+
+        instance gen {
+            A.Node original = CreateNode[].node
+            A.Node forwarded = forward(original)
+            CreateLink[forwarded]
+        }
+        `);
+
+        const serialized = JSON.parse(serialization) as {
+            instancegraph: {
+                serializedInstances: Array<{
+                    instances: Array<{
+                        name: string;
+                        referenceId: string;
+                        references: Array<{name: string; referencedIds: string[]}>;
+                    }>;
+                }>;
+            };
+        };
+        const instances = serialized.instancegraph.serializedInstances[0].instances;
+        const node = instances.find(instance => instance.name === "node");
+        const link = instances.find(instance => instance.name === "link");
+        const target = link?.references.find(reference => reference.name === "target");
+
+        expect(node).toBeDefined();
+        expect(target?.referencedIds).toEqual([node?.referenceId]);
+    });
 });

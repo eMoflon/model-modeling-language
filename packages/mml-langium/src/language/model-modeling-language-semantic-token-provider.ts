@@ -28,7 +28,8 @@ import {
     isOppositeAnnotation,
     isPackage,
     isStringExpr,
-    isTypedVariable
+    isTypedVariable,
+    isVariableValueExpr
 } from "./generated/ast.js";
 import {SemanticTokenTypes} from "vscode-languageserver";
 
@@ -144,7 +145,6 @@ export class ModelModelingLanguageSemanticTokenProvider extends AbstractSemantic
             acceptor({node, property: "upper", type: SemanticTokenTypes.number});
         } else if (isFunctionReturn(node)) {
             acceptor({node, keyword: "return", type: SemanticTokenTypes.keyword});
-            acceptor({node, property: "var", type: SemanticTokenTypes.property});
         } else if (isFunctionAssignment(node)) {
             acceptor({node, keyword: "=", type: SemanticTokenTypes.operator});
         } else if (isIInstance(node)) {
@@ -162,6 +162,8 @@ export class ModelModelingLanguageSemanticTokenProvider extends AbstractSemantic
             acceptor({node, property: "value", type: SemanticTokenTypes.string})
         } else if (isNumberExpr(node)) {
             acceptor({node, property: "value", type: SemanticTokenTypes.number})
+        } else if (isVariableValueExpr(node)) {
+            acceptor({node, property: "val", type: SemanticTokenTypes.property})
         } else if (isBinaryExpression(node)) {
             acceptor({node, property: "operator", type: SemanticTokenTypes.operator})
         }

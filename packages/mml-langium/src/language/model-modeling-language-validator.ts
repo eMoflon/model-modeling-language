@@ -913,7 +913,10 @@ export class ModelModelingLanguageValidator {
                 })
             } else {
                 // correct number of arguments provided
-                fmc.args.forEach((arg, idx) => {
+                fmc.args.forEach((argument, idx) => {
+                    const arg = isVariableValueExpr(argument.value) && argument.value.val.ref != undefined
+                        ? {value: undefined, ref: argument.value.val}
+                        : {value: argument.value, ref: undefined};
                     // iterate over all provided arguments
                     const macroParamVarInst = calledMacro.parameter.at(idx);
                     if (macroParamVarInst == undefined) {
@@ -1041,7 +1044,10 @@ export class ModelModelingLanguageValidator {
                 })
             } else {
                 // correct number of arguments provided
-                fmc.args.forEach((arg, idx) => {
+                fmc.args.forEach((argument, idx) => {
+                    const arg = isVariableValueExpr(argument.value) && argument.value.val.ref != undefined
+                        ? {value: undefined, ref: argument.value.val}
+                        : {value: argument.value, ref: undefined};
                     // iterate over all provided arguments
                     const funcParamVarInst = calledFunc.parameter.at(idx);
                     if (funcParamVarInst == undefined) {
