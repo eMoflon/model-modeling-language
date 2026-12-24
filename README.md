@@ -65,7 +65,7 @@ errors are output by the CLI. The CLI can be executed with the following command
 to a single file or to a folder can be specified. In the latter case all containing MML files are included.
 
 ```shell
-./bin/cli <TARGET> generate
+node ./bin/cli.js <TARGET> generate
 ```
 
 ## Using the Language Server
@@ -77,7 +77,7 @@ VS, [etc.](https://microsoft.github.io/language-server-protocol/implementors/too
 the following command:
 
 ```shell
-node ./out/language-server/main.js --stdio
+node ./out/language/main.cjs --stdio
 ```
 
 ## Using the VSCode Extension
@@ -182,7 +182,7 @@ Therefore, a negation should usually only be necessary for the modifiers `unique
 | derived    |             | Attribute, Reference | false   |
 | unique     |             | Attribute, Reference | true    |
 | ordered    |             | Attribute, Reference | true    |
-| id         |             | Attribute            | true    |
+| id         |             | Attribute            | false   |
 | resolve    |             | Reference            | false   |
 
 ### On the specification of instances
