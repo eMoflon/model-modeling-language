@@ -1,4 +1,5 @@
-import {DefaultCompletionProvider, LangiumDocument} from "langium";
+import {LangiumDocument} from "langium";
+import {DefaultCompletionProvider} from "langium/lsp";
 import {
     CompletionItem,
     CompletionItemKind,

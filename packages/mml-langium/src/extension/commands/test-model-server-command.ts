@@ -1,5 +1,5 @@
 import {ExtensionCommand} from "./command-utils.js";
-import {LanguageClient} from "vscode-languageclient/node.js";
+import {LanguageClient} from "vscode-languageclient/node";
 import * as vscode from "vscode";
 import {showUIMessage} from "../../shared/NotificationUtil.js";
 import {MessageType} from "../../shared/MmlNotificationTypes.js";

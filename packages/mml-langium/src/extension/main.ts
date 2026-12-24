@@ -1,5 +1,5 @@
-import type {LanguageClientOptions, ServerOptions} from 'vscode-languageclient/node.js';
-import {LanguageClient, TransportKind} from 'vscode-languageclient/node.js';
+import type {LanguageClientOptions, ServerOptions} from 'vscode-languageclient/node';
+import {LanguageClient, TransportKind} from 'vscode-languageclient/node';
 import * as vscode from 'vscode';
 import {Uri} from 'vscode';
 import * as path from 'node:path';
@@ -19,7 +19,7 @@ import {ModelServerStarter} from "./model-server-starter.js";
 import {StopModelServerCommand} from "./commands/stop-model-server-command.js";
 import {ForceStopModelServerCommand} from "./commands/force-stop-model-server-command.js";
 import {ShowModelServerEvaluationViewCommand} from "./commands/show-model-server-evaluation-view-command.js";
-import {WebviewPanelManager} from "sprotty-vscode/lib";
+import {WebviewPanelManager} from "sprotty-vscode";
 import {Messenger} from "vscode-messenger";
 import {ModelServerVisualizationOpenCommand} from "./commands/model-server-visualization-open-command.js";
 import {ModelServerVisualizationFitCommand} from "./commands/model-server-visualization-fit-command.js";

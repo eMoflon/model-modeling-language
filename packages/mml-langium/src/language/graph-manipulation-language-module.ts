@@ -1,4 +1,5 @@
-import type {LangiumServices, Module, PartialLangiumServices} from 'langium';
+import type {Module} from 'langium';
+import type {LangiumServices, PartialLangiumServices} from 'langium/lsp';
 import {GraphManipulationLanguageScopeProvider} from "./graph-manipulation-language-scope-provider.js";
 import {GraphManipulationLanguageCompletionProvider} from "./graph-manipulation-language-completion-provider.js";
 import {GraphManipulationLanguageSemanticTokenProvider} from "./graph-manipulation-language-semantic-token-provider.js";

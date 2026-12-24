@@ -1,4 +1,4 @@
-import {AstNode, getDocument, LangiumDocument, URI, UriUtils, ValidationAcceptor, ValidationChecks} from 'langium';
+import {AstNode, AstUtils, URI, UriUtils, ValidationAcceptor, ValidationChecks} from 'langium';
 import {
     AbstractElement,
     Attribute,
@@ -46,6 +46,8 @@ import {
 import type {ModelModelingLanguageServices} from './model-modeling-language-module.js';
 import {ModelModelingLanguageUtils} from "./model-modeling-language-utils.js";
 import {ExprType, ExprUtils} from "./expr-utils.js";
+
+const {getDocument} = AstUtils;
 
 /**
  * Register custom validation checks.
@@ -619,8 +621,10 @@ export class ModelModelingLanguageValidator {
             const importedDocURI: URI | undefined = ModelModelingLanguageUtils.resolveRelativeModelImport(ip.target, documentUri);
             const docShadowedPackageNames: Set<string> = new Set();
             const unshadowedPackageNames: Set<string> = new Set();
-            if (importedDocURI != undefined && this.services.shared.workspace.LangiumDocuments.hasDocument(importedDocURI)) {
-                const importedDocument: LangiumDocument = this.services.shared.workspace.LangiumDocuments.getOrCreateDocument(importedDocURI);
+            const importedDocument = importedDocURI != undefined
+                ? this.services.shared.workspace.LangiumDocuments.getDocument(importedDocURI)
+                : undefined;
+            if (importedDocument != undefined) {
                 const importedRoot: Model = importedDocument.parseResult.value as Model;
                 importedRoot.packages.forEach(pk => {
                     if (shadowedPackageNames.has(pk.name)) {

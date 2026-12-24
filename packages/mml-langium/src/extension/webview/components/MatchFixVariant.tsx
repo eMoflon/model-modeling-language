@@ -10,7 +10,7 @@ import {
     EditSetAttributeRequest,
     Node
 } from "../../generated/de/nexus/modelserver/ModelServerEditStatements_pb.js";
-import {VSCodeButton, VSCodeTag} from "@vscode/webview-ui-toolkit/react";
+import {VSCodeButton, VSCodeTag} from "@vscode/webview-ui-toolkit/react/index.js";
 import {TemporaryIdRegistry} from "../utils/TemporaryIdRegistry.js";
 import "./MatchFixVariant.css"
 import {ModelServerEvaluationCtxt, useModelServerEvaluationContext} from "./ModelServerEvaluationContext.js";

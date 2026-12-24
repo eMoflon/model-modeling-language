@@ -1,4 +1,5 @@
-import {AbstractSemanticTokenProvider, AstNode, SemanticTokenAcceptor} from "langium";
+import {AstNode} from "langium";
+import {AbstractSemanticTokenProvider, SemanticTokenAcceptor} from "langium/lsp";
 import {
     EnumEntry,
     isAttribute,

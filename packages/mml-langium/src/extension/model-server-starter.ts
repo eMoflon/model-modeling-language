@@ -5,7 +5,7 @@ import {MessageType} from "../shared/MmlNotificationTypes.js";
 import vscode from "vscode";
 import {getCliPath, getSerializedConstraintDocument} from "./commands/command-utils.js";
 import {GclSerializerRequest, GclSerializerResponse} from "../shared/GclConnectorTypes.js";
-import {LanguageClient} from "vscode-languageclient/node.js";
+import {LanguageClient} from "vscode-languageclient/node";
 import {URI} from "vscode-uri";
 import {ModelServerConnector} from "./model-server-connector.js";
 

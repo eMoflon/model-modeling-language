@@ -6,7 +6,7 @@ import {
     FixVariant
 } from "../../generated/de/nexus/modelserver/ModelServerConstraints_pb.js";
 import React from "react";
-import {VSCodeButton, VSCodeTag} from "@vscode/webview-ui-toolkit/react";
+import {VSCodeButton, VSCodeTag} from "@vscode/webview-ui-toolkit/react/index.js";
 import {MatchInstance} from "./MatchInstance.js";
 import {EditChainRequest, EditChainRequestSchema, EditRequest} from "../../generated/de/nexus/modelserver/ModelServerEditStatements_pb.js";
 import {create} from "@bufbuild/protobuf";

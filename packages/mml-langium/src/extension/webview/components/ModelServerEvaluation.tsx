@@ -4,7 +4,7 @@ import {ModelServerEvaluationSummary} from "./ModelServerEvaluationSummary.js";
 import {Constraint, GetConstraintsResponse, GetConstraintsResponseSchema} from "../../generated/de/nexus/modelserver/ModelServerConstraints_pb.js";
 import {fromJsonString} from "@bufbuild/protobuf";
 import {ModelServerEvaluationConstraintList} from "./ModelServerEvaluationConstraintList.js";
-import {VSCodeDivider} from "@vscode/webview-ui-toolkit/react";
+import {VSCodeDivider} from "@vscode/webview-ui-toolkit/react/index.js";
 import {
     ModelServerEvaluationContext,
     ModelServerEvaluationCtxt,

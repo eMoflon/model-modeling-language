@@ -1,4 +1,5 @@
-import type {AstNode, LangiumDocument, LangiumServices} from 'langium';
+import type {AstNode, LangiumDocument} from 'langium';
+import type {LangiumServices} from 'langium/lsp';
 import {URI} from 'langium';
 import chalk from 'chalk';
 import * as path from 'node:path';
@@ -82,7 +83,7 @@ export async function extractDocuments(fileNames: string[], services: LangiumSer
             process.exit(1);
         }
 
-        const document = services.shared.workspace.LangiumDocuments.getOrCreateDocument(URI.file(path.resolve(fileName)));
+        const document = await services.shared.workspace.LangiumDocuments.getOrCreateDocument(URI.file(path.resolve(fileName)));
         documents.push(document)
     }
 

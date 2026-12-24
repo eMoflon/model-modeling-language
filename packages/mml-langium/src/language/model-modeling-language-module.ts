@@ -1,8 +1,5 @@
-import type {
-    LangiumServices,
-    Module,
-    PartialLangiumServices
-} from 'langium';
+import type {Module} from 'langium';
+import type {LangiumServices, PartialLangiumServices} from 'langium/lsp';
 import {ModelModelingLanguageValidator} from './model-modeling-language-validator.js';
 import {ModelModelingLanguageScopeComputation} from "./model-modeling-language-scope-computation.js";
 import {ModelModelingLanguageScopeProvider} from "./model-modeling-language-scope-provider.js";

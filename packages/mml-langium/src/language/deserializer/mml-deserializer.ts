@@ -1,7 +1,8 @@
 import {SerializedModel} from "../serializer/mml-entity-templates.js";
 import {SerializedInstances} from "../serializer/mml-instance-templates.js";
 import {deserializeModel} from "./mml-entity-deserializer.js";
-import {toString, URI} from "langium";
+import {URI} from "langium";
+import {toString} from "langium/generate";
 import {SerializedDocument} from "../../shared/MmlConnectorTypes.js";
 import {MmlIdStorage} from "./mml-id-storage.js";
 

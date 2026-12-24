@@ -1,11 +1,9 @@
 import {
     AstNode,
     AstNodeDescription,
+    AstUtils,
     DefaultScopeProvider,
     EMPTY_SCOPE,
-    getContainerOfType,
-    getDocument,
-    LangiumDocument,
     MapScope,
     ReferenceInfo,
     Scope,
@@ -46,6 +44,8 @@ import {
 import {ModelModelingLanguageServices} from "./model-modeling-language-module.js";
 import {ModelModelingLanguageUtils} from "./model-modeling-language-utils.js";
 import {ScopingUtils} from "./scoping-utils.js";
+
+const {getContainerOfType, getDocument} = AstUtils;
 
 /**
  * The ScopeProvider searches scopes and is used to calculate custom scopes for individual
@@ -265,11 +265,11 @@ export class ModelModelingLanguageScopeProvider extends DefaultScopeProvider {
 
     getAstNodeByPath(nodeDescription: AstNodeDescription): AstNode | undefined {
         const targetDocUri: URI = nodeDescription.documentUri;
-        if (!this.services.shared.workspace.LangiumDocuments.hasDocument(targetDocUri)) {
+        const targetDoc = this.services.shared.workspace.LangiumDocuments.getDocument(targetDocUri);
+        if (!targetDoc) {
             console.error("This document is not managed by langium services!")
             return undefined;
         }
-        const targetDoc: LangiumDocument = this.services.shared.workspace.LangiumDocuments.getOrCreateDocument(targetDocUri);
         return this.services.workspace.AstNodeLocator.getAstNode(targetDoc.parseResult.value, nodeDescription.path);
     }
 

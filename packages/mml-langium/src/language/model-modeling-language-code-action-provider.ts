@@ -1,19 +1,21 @@
 import {
     AstReflection,
-    CodeActionProvider,
-    findLeafNodeAtOffset,
-    getContainerOfType,
+    AstUtils,
+    CstUtils,
     IndexManager,
     LangiumDocument,
-    LangiumServices,
     MaybePromise
 } from "langium";
+import {CodeActionProvider, LangiumServices} from "langium/lsp";
 import * as ast from "./generated/ast.js";
 import {Attribute, CReference, EnumEntry, EnumValueExpr} from "./generated/ast.js";
 import {CodeAction, CodeActionKind, CodeActionParams, Command, Diagnostic} from "vscode-languageserver";
 import {IssueCodes} from "./model-modeling-language-validator.js";
 import {ModelModelingLanguageUtils} from "./model-modeling-language-utils.js";
 import {ExprUtils} from "./expr-utils.js";
+
+const {getContainerOfType} = AstUtils;
+const {findLeafNodeAtOffset} = CstUtils;
 
 /**
  * The CodeActionProvider deals with code actions (also known as quick fixes).
@@ -126,7 +128,7 @@ export class ModelModelingLanguageCodeActionProvider implements CodeActionProvid
         const rootCst = document.parseResult.value.$cstNode;
         if (rootCst) {
             const cstNode = findLeafNodeAtOffset(rootCst, offset);
-            const container = getContainerOfType(cstNode?.element, ast.isCReference);
+            const container = getContainerOfType(cstNode?.astNode, ast.isCReference);
             if (container && container.$cstNode) {
                 const start = container.$cstNode.range.start;
                 const indentation = start.character;
@@ -162,7 +164,7 @@ export class ModelModelingLanguageCodeActionProvider implements CodeActionProvid
                     const oppositeNode = container.opposite.reference.ref;
                     const oppositeCNode = oppositeNode.$cstNode;
                     if (oppositeCNode != undefined) {
-                        const oppositeCNodeDocument = oppositeCNode.root.element.$document;
+                        const oppositeCNodeDocument = oppositeCNode.root.astNode.$document;
                         if (oppositeCNodeDocument != undefined) {
                             const start = oppositeCNode.range.start;
                             const indentation = start.character;

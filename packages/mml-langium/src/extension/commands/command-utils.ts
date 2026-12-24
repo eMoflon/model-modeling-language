@@ -5,7 +5,7 @@ import {showInteractiveUIMessage, showUIMessage} from "../../shared/Notification
 import {MessageType} from "../../shared/MmlNotificationTypes.js";
 import fs from "fs";
 import path from "node:path";
-import {LanguageClient} from "vscode-languageclient/node.js";
+import {LanguageClient} from "vscode-languageclient/node";
 import {GclSerializerRequest, GclSerializerResponse} from "../../shared/GclConnectorTypes.js";
 
 export abstract class ExtensionCommand {
