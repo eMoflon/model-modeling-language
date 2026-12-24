@@ -39,6 +39,8 @@ export class SerializeConstraintFileToFileCommand extends ExtensionCommand {
             } else {
                 showUIMessage(MessageType.ERROR, value.data);
             }
+        }).catch(error => {
+            showUIMessage(MessageType.ERROR, `Could not serialize constraint file: ${error instanceof Error ? error.message : String(error)}`);
         });
     }
 

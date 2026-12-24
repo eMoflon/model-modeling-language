@@ -41,6 +41,8 @@ export class StartModelServerCommand extends ExtensionCommand {
                 if (!res.success) {
                     showUIMessage(MessageType.ERROR, res.message)
                 }
+            }).catch(error => {
+                showUIMessage(MessageType.ERROR, `Could not start ModelServer: ${error instanceof Error ? error.message : String(error)}`);
             });
         }
     }

@@ -27,45 +27,39 @@ export abstract class ExtensionCommand {
 }
 
 
-export function getSerializedWorkspace(client: LanguageClient, ...args: any[]): Promise<EnhancedSerializedWorkspace> {
-    return new Promise<EnhancedSerializedWorkspace>(resolve => {
-        if (args.length == 0) {
-            showUIMessage(MessageType.ERROR, "Could not determine workspace!");
-            resolve({success: false, data: "Could not determine workspace!", documents: [], wsName: "", wsBasePath: ""})
-            return;
-        }
+export async function getSerializedWorkspace(client: LanguageClient, ...args: any[]): Promise<EnhancedSerializedWorkspace> {
+    if (args.length == 0) {
+        showUIMessage(MessageType.ERROR, "Could not determine workspace!");
+        return {success: false, data: "Could not determine workspace!", documents: [], wsName: "", wsBasePath: ""};
+    }
 
-        const {fsPath}: { fsPath: string } = args[0]
-        const fsPathUri: Uri = Uri.file(fsPath);
+    const {fsPath}: { fsPath: string } = args[0]
+    const fsPathUri: Uri = Uri.file(fsPath);
 
-        const workspace = vscode.workspace.getWorkspaceFolder(fsPathUri);
+    const workspace = vscode.workspace.getWorkspaceFolder(fsPathUri);
 
-        if (workspace == undefined) {
-            showUIMessage(MessageType.ERROR, "Could not determine workspace!");
-            resolve({success: false, data: "Could not determine workspace!", documents: [], wsName: "", wsBasePath: ""})
-            return;
-        }
+    if (workspace == undefined) {
+        showUIMessage(MessageType.ERROR, "Could not determine workspace!");
+        return {success: false, data: "Could not determine workspace!", documents: [], wsName: "", wsBasePath: ""};
+    }
 
-        const workspaceName: string = workspace!.name;
-        const workspacePath = workspace.uri.fsPath;
+    const workspaceName: string = workspace.name;
+    const workspacePath = workspace.uri.fsPath;
 
-        const req: MmlGeneratorRequest = {
-            wsBasePath: workspacePath,
-            wsName: workspaceName
-        }
+    const req: MmlGeneratorRequest = {
+        wsBasePath: workspacePath,
+        wsName: workspaceName
+    }
 
-        client.sendRequest("model-modeling-language-get-serialized-workspace", req, undefined)
-            .then((uResponse) => {
-                const res: SerializedWorkspace = uResponse as SerializedWorkspace;
-                resolve({
-                    success: res.success,
-                    data: res.data,
-                    documents: res.documents,
-                    wsName: workspaceName,
-                    wsBasePath: workspacePath
-                });
-            })
-    });
+    const response = await client.sendRequest("model-modeling-language-get-serialized-workspace", req, undefined);
+    const res: SerializedWorkspace = response as SerializedWorkspace;
+    return {
+        success: res.success,
+        data: res.data,
+        documents: res.documents,
+        wsName: workspaceName,
+        wsBasePath: workspacePath
+    };
 }
 
 export function writeSerializedWorkspaceToFile(enhancedSerializedWorkspace: EnhancedSerializedWorkspace): void {
@@ -107,14 +101,9 @@ function writeToFile(targetParentDir: string, targetFileName: string, content: s
     return true;
 }
 
-export function getSerializedConstraintDocument(client: LanguageClient, request: GclSerializerRequest): Promise<GclSerializerResponse> {
-    return new Promise<GclSerializerResponse>(resolve => {
-        client.sendRequest("graph-constraint-language-serialize-constraint-file", request, undefined)
-            .then((response) => {
-                const res: GclSerializerResponse = response as GclSerializerResponse;
-                resolve(res);
-            })
-    });
+export async function getSerializedConstraintDocument(client: LanguageClient, request: GclSerializerRequest): Promise<GclSerializerResponse> {
+    const response = await client.sendRequest("graph-constraint-language-serialize-constraint-file", request, undefined);
+    return response as GclSerializerResponse;
 }
 
 export function writeSerializedConstraintDocToFile(serializerResponse: GclSerializerResponse): void {

@@ -14,6 +14,11 @@ export class SerializeToEmfCommand extends ExtensionCommand {
 
     execute(...args: any[]): any {
         getSerializedWorkspace(this.client, ...args).then(value => {
+            if (!value.success) {
+                showUIMessage(MessageType.ERROR, value.data);
+                return;
+            }
+
             const connectorPath: string | undefined = getCliPath();
             if (connectorPath == undefined) {
                 return;
@@ -56,7 +61,9 @@ export class SerializeToEmfCommand extends ExtensionCommand {
                     showUIMessage(MessageType.ERROR, `Input failed!`);
                 }
             });
-        })
+        }).catch(error => {
+            showUIMessage(MessageType.ERROR, `Could not serialize workspace: ${error instanceof Error ? error.message : String(error)}`);
+        });
     }
 
 

@@ -19,7 +19,9 @@ export class SerializeToFileCommand extends ExtensionCommand {
             } else {
                 showUIMessage(MessageType.ERROR, value.data);
             }
-        })
+        }).catch(error => {
+            showUIMessage(MessageType.ERROR, `Could not serialize workspace: ${error instanceof Error ? error.message : String(error)}`);
+        });
     }
 
 }
