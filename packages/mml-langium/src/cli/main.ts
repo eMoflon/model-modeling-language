@@ -16,22 +16,24 @@ const packagePath = path.resolve(__dirname, '..', '..', 'package.json');
 const packageContent = await fs.readFile(packagePath, 'utf-8');
 
 export const generateAction = async (targetName: string, opts: GenerateOptions): Promise<void> => {
-    const services = createMmlAndGclServices(NodeFileSystem).mmlServices;
-    const targetType: GeneratorTargetType = getTargetType(targetName)
-    let generatedFilePath = ""
-    if (targetType == GeneratorTargetType.FILE) {
-        const model = await extractAstNode<Model>(targetName, services);
-        generatedFilePath = generateSingleModelSerialization(model, targetName, opts.destination, services);
-    } else if (targetType == GeneratorTargetType.DIRECTORY) {
-        const filePaths: string[] = await getFiles(targetName)
-        const filteredFilePaths: string[] = filePaths.filter(p => services.LanguageMetaData.fileExtensions.includes(path.extname(p)))
-        const models: Model[] = await extractAstNodes(filteredFilePaths, services)
-        generatedFilePath = generateMultiModelSerialization(models, targetName, opts.destination, services);
-    } else {
-        console.error(chalk.red(`The specified target path is invalid: ${targetName}.`));
-        process.exit(1);
+    try {
+        const services = createMmlAndGclServices(NodeFileSystem).mmlServices;
+        const targetType: GeneratorTargetType = getTargetType(targetName)
+        let generatedFilePath = ""
+        if (targetType == GeneratorTargetType.FILE) {
+            const model = await extractAstNode<Model>(targetName, services);
+            generatedFilePath = generateSingleModelSerialization(model, targetName, opts.destination, services);
+        } else {
+            const filePaths: string[] = await getFiles(targetName)
+            const filteredFilePaths: string[] = filePaths.filter(p => services.LanguageMetaData.fileExtensions.includes(path.extname(p)))
+            const models: Model[] = await extractAstNodes(filteredFilePaths, services)
+            generatedFilePath = generateMultiModelSerialization(models, targetName, opts.destination, services);
+        }
+        console.log(chalk.green(`Model serialization generated successfully: ${generatedFilePath}`));
+    } catch (error) {
+        console.error(chalk.red(error instanceof Error ? error.message : String(error)));
+        process.exitCode = 1;
     }
-    console.log(chalk.green(`Model serialization generated successfully: ${generatedFilePath}`));
 };
 
 export type GenerateOptions = {
