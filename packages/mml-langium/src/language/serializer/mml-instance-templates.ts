@@ -174,15 +174,6 @@ class SerializedInstance {
 function createInstance(initializer: MacroInstance, referenceStorage: MmlReferenceStorage, context: MmlSerializerContext, serializer: SerializedInstance, instanceRegistry: MmlInstanceRegistry) {
     if (initializer.nInst != undefined && initializer.iVar == undefined) {
         context.storeValue(initializer.nInst, new ObjectInstance(initializer, referenceStorage, context, serializer, instanceRegistry));
-    } else if (initializer.nInst == undefined && initializer.iVar != undefined && initializer.iVar.ref != undefined) {
-        const objInstance: ObjectInstance = context.resolve(initializer.iVar.ref);
-        initializer.statements.forEach(stmt => {
-            if (isMacroAssignStatement(stmt)) {
-                objInstance.addReference(stmt, context, referenceStorage);
-            } else if (isMacroAttributeStatement(stmt)) {
-                objInstance.addAttribute(stmt, context, referenceStorage);
-            }
-        })
     }
 }
 

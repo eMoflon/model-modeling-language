@@ -1,4 +1,4 @@
-import {describe, test} from "vitest";
+import {describe, expect, test} from "vitest";
 import {getSerialization} from "./testutils.js";
 
 describe('Serializer tests', () => {
@@ -42,7 +42,21 @@ describe('Serializer tests', () => {
         }
         `);
 
-        console.warn(serialization);
+        const serialized = JSON.parse(serialization) as {
+            instancegraph: {
+                serializedInstances: Array<{
+                    instances: Array<{
+                        name: string;
+                        references: Array<{name: string; referencedIds: string[]}>;
+                    }>;
+                }>;
+            };
+        };
+        const testInstance = serialized.instancegraph.serializedInstances[0].instances.find(instance => instance.name === "test");
+        const zReference = testInstance?.references.find(reference => reference.name === "z");
+
+        expect(zReference?.referencedIds).toHaveLength(2);
+        expect(new Set(zReference?.referencedIds).size).toBe(2);
     });
 
     test('test with loop', async () => {
