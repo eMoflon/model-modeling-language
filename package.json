@@ -12,7 +12,7 @@
   "engineStrict": true,
   "engines": {
     "vscode": "^1.149.0",
-    "node": ">=24.22.3",
+    "node": "^24.22.3 || >=26.0.0",
     "npm": ">=11.19.1"
   },
   "categories": [
@@ -26,12 +26,13 @@
     "build": "npm run build:sprotty && npm run build:langium && npm run package"
   },
   "devDependencies": {
+    "@types/node": "~24.19.5",
     "@vscode/vsce": "~2.29.0",
     "chalk": "~6.0.1",
     "commander": "~15.1.0",
     "uuid": "~14.0.3",
-    "vite": "~6.2.7",
-    "vitest": "~3.1.4"
+    "vite": "~8.4.5",
+    "vitest": "~5.1.2"
   },
   "workspaces": [
     "packages/mml-langium",

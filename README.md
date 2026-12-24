@@ -28,7 +28,8 @@ With the help of Langium, four different products are provided:
 
 ## How to build
 
-Building this project requires Node.js >=24.22.3 and npm >=11.19.1. Once you have those requirements installed, you can install the required node
+Building this project requires Node.js 24.22.3 or newer within version 24, or Node.js 26 or newer, and npm >=11.19.1.
+Node.js 25 is not supported by Vitest. Once you have those requirements installed, you can install the required node
 dependencies:
 
 ```shell

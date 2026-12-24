@@ -6,4 +6,7 @@
 Dockerfile
 dist/**
 packages/**/*.ts
+packages/mml-langium/node_modules/.bin/esbuild*
+packages/mml-langium/node_modules/@esbuild/**
+packages/mml-langium/node_modules/esbuild/**
 examples/**
