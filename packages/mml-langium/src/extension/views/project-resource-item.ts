@@ -1,5 +1,8 @@
 import vscode, {ThemeIcon} from "vscode";
 import {URI} from "vscode-uri";
+import {ProjectResourceType} from "./project-resource-transfer.js";
+
+export {ProjectResourceType} from "./project-resource-transfer.js";
 
 export class ProjectResource extends vscode.TreeItem {
 
@@ -29,11 +32,4 @@ export class ProjectResource extends vscode.TreeItem {
             this.tooltip = `${this.label} (${this.description})`;
         }
     }
-}
-
-export enum ProjectResourceType {
-    DIRECTORY,
-    ECORE_RESOURCE,
-    XMI_RESOURCE,
-    GC_RESOURCE
 }

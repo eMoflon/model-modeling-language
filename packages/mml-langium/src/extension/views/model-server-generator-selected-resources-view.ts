@@ -4,6 +4,7 @@ import vscode, {CancellationToken, DataTransfer, ProviderResult, TreeDragAndDrop
 import {URI} from "vscode-uri";
 import {showUIMessage} from "../../shared/NotificationUtil.js";
 import {MessageType} from "../../shared/MmlNotificationTypes.js";
+import {PROJECT_RESOURCE_MIME, readProjectResourceTransfer} from "./project-resource-transfer.js";
 
 export class ModelServerGeneratorSelectedResourcesView extends ExtensionTreeView<ProjectResource> {
     private selectedEcore: ProjectResource | undefined = undefined;
@@ -104,29 +105,35 @@ class SelectedResourcesDragAndDropController implements TreeDragAndDropControlle
 
     constructor(view: ModelServerGeneratorSelectedResourcesView) {
         this.dragMimeTypes = [];
-        this.dropMimeTypes = ['application/vnd.code.tree.model-server-file-explorer'];
+        this.dropMimeTypes = [PROJECT_RESOURCE_MIME];
         this._view = view;
     }
 
-    handleDrop(target: ProjectResource | undefined, dataTransfer: DataTransfer, token: CancellationToken): Thenable<void> | void {
-        const transferItemAppContent = dataTransfer.get('application/vnd.code.tree.model-server-selected-resources');
-        if (transferItemAppContent) {
-            const droppedResources: ProjectResource[] = JSON.parse(transferItemAppContent.value) as ProjectResource[];
-            if (droppedResources.length == 0) {
-                return;
-            } else if (droppedResources.length > 1) {
-                showUIMessage(MessageType.ERROR, "You can only drop a single ProjectResource!");
-            } else {
-                const droppedResource: ProjectResource = droppedResources.at(0)!;
-                if (droppedResource.resourceType == ProjectResourceType.DIRECTORY) {
-                    showUIMessage(MessageType.ERROR, "You can not drop a directory!");
-                } else if (!this._view.selectFile(droppedResource)) {
-                    showUIMessage(MessageType.ERROR, "Could not select ProjectResource! Is there already a resource of this type selected?");
-                } else {
-                    this._view.refresh();
-                }
-            }
+    async handleDrop(target: ProjectResource | undefined, dataTransfer: DataTransfer, token: CancellationToken): Promise<void> {
+        let droppedResources;
+        try {
+            droppedResources = await readProjectResourceTransfer(dataTransfer);
+        } catch (error) {
+            console.error("Could not read dropped project resources:", error);
+            showUIMessage(MessageType.ERROR, "Could not read dropped ProjectResource!");
             return;
+        }
+        if (droppedResources.length == 0) {
+            return;
+        } else if (droppedResources.length > 1) {
+            showUIMessage(MessageType.ERROR, "You can only drop a single ProjectResource!");
+        } else {
+            const droppedResource = droppedResources[0];
+            if (droppedResource.resourceType == ProjectResourceType.DIRECTORY) {
+                showUIMessage(MessageType.ERROR, "You can not drop a directory!");
+            } else if (!this._view.selectFile(new ProjectResource(
+                droppedResource.label, droppedResource.resourceUri, droppedResource.resourceType,
+                vscode.TreeItemCollapsibleState.None
+            ))) {
+                showUIMessage(MessageType.ERROR, "Could not select ProjectResource! Is there already a resource of this type selected?");
+            } else {
+                this._view.refresh();
+            }
         }
     }
 }
