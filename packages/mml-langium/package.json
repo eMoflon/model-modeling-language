@@ -10,7 +10,7 @@
     "langium:generate": "langium generate",
     "langium:watch": "langium generate --watch",
     "vscode:prepublish": "npm run build && npm run lint",
-    "buf:generate": "cd src/extension/proto && buf generate"
+    "buf:generate": "cd src/extension/proto && buf generate --clean"
   },
   "dependencies": {
     "@vscode/codicons": "~0.0.35",
@@ -27,12 +27,11 @@
     "vscode-languageserver": "~9.0.1"
   },
   "devDependencies": {
-    "@bufbuild/buf": "~1.29.0",
-    "@bufbuild/protobuf": "~1.7.0",
-    "@bufbuild/protoc-gen-es": "~1.7.0",
-    "@connectrpc/connect": "~1.3.0",
-    "@connectrpc/connect-node": "~1.3.0",
-    "@connectrpc/protoc-gen-connect-es": "~1.3.0",
+    "@bufbuild/buf": "~1.76.0",
+    "@bufbuild/protobuf": "~2.17.0",
+    "@bufbuild/protoc-gen-es": "~2.17.0",
+    "@connectrpc/connect": "~2.4.2",
+    "@connectrpc/connect-node": "~2.4.2",
     "@types/node": "~24.19.5",
     "@types/react": "~18.2.64",
     "@types/react-dom": "~18.2.21",

@@ -1,7 +1,8 @@
 import * as React from 'react';
 import {ModelServerEvaluationSummary} from "./ModelServerEvaluationSummary.js";
 
-import {Constraint, GetConstraintsResponse} from "../../generated/de/nexus/modelserver/ModelServerConstraints_pb.js";
+import {Constraint, GetConstraintsResponse, GetConstraintsResponseSchema} from "../../generated/de/nexus/modelserver/ModelServerConstraints_pb.js";
+import {fromJsonString} from "@bufbuild/protobuf";
 import {ModelServerEvaluationConstraintList} from "./ModelServerEvaluationConstraintList.js";
 import {VSCodeDivider} from "@vscode/webview-ui-toolkit/react";
 import {
@@ -28,7 +29,7 @@ function ModelServerEvaluation() {
                 console.log("[ModelServerEvaluation] Received updateView");
                 if (message.success) {
                     console.log("[ModelServerEvaluation] Request was successful");
-                    const deserializedMessage: GetConstraintsResponse = GetConstraintsResponse.fromJsonString(message.data);
+                    const deserializedMessage: GetConstraintsResponse = fromJsonString(GetConstraintsResponseSchema, message.data);
 
                     evalContext.setConstraints(deserializedMessage.constraints);
                     const constraints: Constraint[] = deserializedMessage.constraints;

@@ -1,5 +1,6 @@
 import React, {createContext} from "react";
-import {EditChainRequest} from "../../generated/de/nexus/modelserver/ModelServerEditStatements_pb.js";
+import {EditChainRequest, EditChainRequestSchema} from "../../generated/de/nexus/modelserver/ModelServerEditStatements_pb.js";
+import {toJsonString} from "@bufbuild/protobuf";
 import {Constraint} from "../../generated/de/nexus/modelserver/ModelServerConstraints_pb.js";
 
 interface vscode {
@@ -67,7 +68,7 @@ export class ModelServerEvaluationCtxt {
     requestModelEdit(edit: EditChainRequest): void {
         this.setLoadState('loading');
         console.log("POST MESSAGE: performModelRepair")
-        vscode.postMessage({command: 'performModelRepair', data: edit.toJsonString()});
+        vscode.postMessage({command: 'performModelRepair', data: toJsonString(EditChainRequestSchema, edit)});
     }
 
     requestHighlightedMatchVisualization(nodeIds: number[]): void {

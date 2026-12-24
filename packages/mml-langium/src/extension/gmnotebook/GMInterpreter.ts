@@ -12,11 +12,12 @@ import {GraphManipulationLanguageServices} from "../../language/graph-manipulati
 import {CancellationToken, CancellationTokenSource} from "vscode-languageserver";
 import {ModelServerConnector} from "../model-server-connector.js";
 import {createMmlAndGclServices} from "../../language/main-module.js";
-import {PostEditRequest} from "../generated/de/nexus/modelserver/ModelServerEdits_pb.js";
-import {EditChainRequest, EditRequest, Node} from "../generated/de/nexus/modelserver/ModelServerEditStatements_pb.js";
+import {PostEditRequest, PostEditRequestSchema} from "../generated/de/nexus/modelserver/ModelServerEdits_pb.js";
+import {EditChainRequest, EditRequest, Node, NodeSchema} from "../generated/de/nexus/modelserver/ModelServerEditStatements_pb.js";
 import {GMProtoMapper} from "./GMProtoMapper.js";
-import {ExportModelRequest} from "../generated/de/nexus/modelserver/ModelServerManagement_pb.js";
+import {ExportModelRequest, ExportModelRequestSchema} from "../generated/de/nexus/modelserver/ModelServerManagement_pb.js";
 import {ModelServerVisualServer} from "../model-server-visual-server.js";
+import {create} from "@bufbuild/protobuf";
 
 
 export class GMInterpreter {
@@ -82,7 +83,7 @@ export class GMInterpreter {
         try {
             if (isGMChainStatement(element)) {
                 const req: EditChainRequest = GMProtoMapper.mapEditRequest(element) as EditChainRequest;
-                const fullReq: PostEditRequest = new PostEditRequest(
+                const fullReq: PostEditRequest = create(PostEditRequestSchema,
                     {
                         request: {
                             case: "editChain",
@@ -93,7 +94,7 @@ export class GMInterpreter {
                 return this._modelServerConnector.clients.editClient.requestEdit(fullReq).then(response => GMProtoMapper.processResponse(fullReq, response, context));
             } else if (isExportStatement(element)) {
                 const keepIds = element.keepIds.value;
-                const fullReq: ExportModelRequest = new ExportModelRequest(
+                const fullReq: ExportModelRequest = create(ExportModelRequestSchema,
                     {
                         exportWithIds: keepIds
                     }
@@ -113,7 +114,7 @@ export class GMInterpreter {
                 this._visualServer.requestVisualizationData(element.nodeIds, []);
             } else {
                 const req: EditRequest = GMProtoMapper.mapEditRequest(element) as EditRequest;
-                const fullReq: PostEditRequest = new PostEditRequest(
+                const fullReq: PostEditRequest = create(PostEditRequestSchema,
                     {
                         request: {
                             case: "edit",
@@ -148,13 +149,11 @@ export class GMInterpreter {
     }
 
     static getMappedNode(target: TargetNode): Node | undefined {
-        const targetNode = new Node();
+        const targetNode = create(NodeSchema);
         if (target.nodeId != undefined) {
-            targetNode.nodeType.value = target.nodeId;
-            targetNode.nodeType.case = "nodeId";
+            targetNode.nodeType = {case: "nodeId", value: target.nodeId};
         } else if (target.tempNodeVar != undefined && target.tempNodeVar.ref != undefined) {
-            targetNode.nodeType.value = target.tempNodeVar.ref.name;
-            targetNode.nodeType.case = "tempId";
+            targetNode.nodeType = {case: "tempId", value: target.tempNodeVar.ref.name};
         } else {
             return undefined;
         }

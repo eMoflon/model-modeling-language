@@ -44,6 +44,8 @@ npm run build
 ```
 
 The language server and the CLI as well as the VSCode extension will be built.
+The build regenerates the Model Server gRPC bindings with Buf, replacing the contents of
+`packages/mml-langium/src/extension/generated`.
 
 ### Build with Docker
 
