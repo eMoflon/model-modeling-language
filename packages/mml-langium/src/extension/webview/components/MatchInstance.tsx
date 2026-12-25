@@ -2,7 +2,7 @@ import "./MatchInstance.css"
 import "./CommonWrappers.css"
 import {FixMatch, FixVariant, MatchNode} from "../../generated/de/nexus/modelserver/ModelServerConstraints_pb.js";
 import React from "react";
-import {VSCodeButton, VSCodeDivider, VSCodeTag} from "@vscode/webview-ui-toolkit/react";
+import {VSCodeButton, VSCodeDivider, VSCodeTag} from "@vscode/webview-ui-toolkit/react/index.js";
 import {MatchFixVariant} from "./MatchFixVariant.js";
 import {ModelServerEvaluationCtxt, useModelServerEvaluationContext} from "./ModelServerEvaluationContext.js";
 

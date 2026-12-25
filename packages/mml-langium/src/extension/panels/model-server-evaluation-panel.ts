@@ -3,6 +3,7 @@ import {getNonce} from "./panel-utils.js";
 import {ModelServerConnector} from "../model-server-connector.js";
 import {
     EditChainRequest,
+    EditChainRequestSchema,
     EditChainResponse,
     EditCreateEdgeRequest,
     EditCreateEdgeResponse,
@@ -18,7 +19,9 @@ import {
     EditSetAttributeResponse,
     EditState
 } from "../generated/de/nexus/modelserver/ModelServerEditStatements_pb.js";
-import {PostEditRequest} from "../generated/de/nexus/modelserver/ModelServerEdits_pb.js";
+import {PostEditRequest, PostEditRequestSchema, PostEditResponseSchema} from "../generated/de/nexus/modelserver/ModelServerEdits_pb.js";
+import {GetConstraintsResponseSchema} from "../generated/de/nexus/modelserver/ModelServerConstraints_pb.js";
+import {create, fromJsonString, toJsonString} from "@bufbuild/protobuf";
 import {showUIMessage} from "../../shared/NotificationUtil.js";
 import {MessageType} from "../../shared/MmlNotificationTypes.js";
 import {ModelServerVisualServer} from "../model-server-visual-server.js";
@@ -84,7 +87,7 @@ export class ModelServerEvaluationPanel {
                                 this._panel!.webview.postMessage({
                                     command: 'updateView',
                                     success: true,
-                                    data: res.toJsonString()
+                                    data: toJsonString(GetConstraintsResponseSchema, res)
                                 });
                             })
                             .catch(reason => {
@@ -97,8 +100,8 @@ export class ModelServerEvaluationPanel {
                         break;
                     case 'performModelRepair':
                         console.log('received: performModelRepair');
-                        const repairRequest: EditChainRequest = EditChainRequest.fromJsonString(msg.data);
-                        const postRequest: PostEditRequest = new PostEditRequest({
+                        const repairRequest: EditChainRequest = fromJsonString(EditChainRequestSchema, msg.data);
+                        const postRequest: PostEditRequest = create(PostEditRequestSchema, {
                             request: {
                                 case: 'editChain',
                                 value: repairRequest
@@ -111,7 +114,7 @@ export class ModelServerEvaluationPanel {
                                     this._panel!.webview.postMessage({
                                         command: 'modelRepairPerformed',
                                         success: true,
-                                        data: res.toJsonString()
+                                        data: toJsonString(PostEditResponseSchema, res)
                                     });
                                 } else {
                                     throw new Error('Expected EditChainResponse but received EditResponse!');
@@ -238,7 +241,7 @@ export class ModelServerEvaluationPanel {
             vscode.Uri.joinPath(this._extensionUri, "out", "extension", "webview", "index.wv.css")
         );
 
-        const codiconsUri = webview.asWebviewUri(vscode.Uri.joinPath(this._extensionUri, 'node_modules', '@vscode/codicons', 'dist', 'codicon.css'));
+        const codiconsUri = webview.asWebviewUri(vscode.Uri.joinPath(this._extensionUri, 'out', 'extension', 'webview', 'codicons', 'codicon.css'));
 
         const nonce = getNonce();
 

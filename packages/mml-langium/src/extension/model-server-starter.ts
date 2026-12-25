@@ -5,7 +5,7 @@ import {MessageType} from "../shared/MmlNotificationTypes.js";
 import vscode from "vscode";
 import {getCliPath, getSerializedConstraintDocument} from "./commands/command-utils.js";
 import {GclSerializerRequest, GclSerializerResponse} from "../shared/GclConnectorTypes.js";
-import {LanguageClient} from "vscode-languageclient/node.js";
+import {LanguageClient} from "vscode-languageclient/node";
 import {URI} from "vscode-uri";
 import {ModelServerConnector} from "./model-server-connector.js";
 
@@ -55,7 +55,7 @@ export class ModelServerStarter {
             return {success: false, message: "Could not start ModelServer! CLI not found!"};
         }
 
-        const gclRequest: GclSerializerRequest = {uri: config.gc};
+        const gclRequest: GclSerializerRequest = {uri: config.gc.toString()};
         const gclResponse: GclSerializerResponse = await getSerializedConstraintDocument(this._client, gclRequest);
 
         if (!gclResponse.success) {

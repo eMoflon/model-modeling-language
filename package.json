@@ -2,17 +2,15 @@
   "name": "model-modeling-language",
   "displayName": "Model modeling language",
   "description": "A VS Code extension that implements a Domain Specific Language for describing metamodels.",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "repository": "https://github.com/JanikNex/model-modeling-language",
-  "publisher": "Janik Rapp",
-  "files": [
-    "bin"
-  ],
+  "publisher": "janik-rapp",
   "private": true,
   "engineStrict": true,
   "engines": {
-    "vscode": "^1.67.0",
-    "node": ">=22.0.0"
+    "vscode": "^1.149.0",
+    "node": "^24.22.3 || >=26.0.0",
+    "npm": ">=11.19.1"
   },
   "categories": [
     "Programming Languages"
@@ -21,16 +19,18 @@
     "build:langium": "npm run build:dependencies --workspace packages/mml-langium",
     "build:sprotty": "npm run build --workspace packages/mml-sprotty",
     "vscode:prepublish": "npm run vscode:prepublish --workspace packages/mml-langium",
-    "package": "vsce package",
-    "build": "npm run build:sprotty && npm run build:langium && npm run package"
+    "package": "vsce package --no-dependencies",
+    "build": "npm run clean && npm run build:sprotty && npm run build:langium && npm run package",
+    "clean": "node -e \"require('node:fs').rmSync('out', { recursive: true, force: true })\""
   },
   "devDependencies": {
-    "@vscode/vsce": "~2.29.0",
-    "chalk": "~5.3.0",
-    "commander": "~11.0.0",
-    "uuid": "~9.0.1",
-    "vite": "~6.2.5",
-    "vitest": "~3.1.1"
+    "@types/node": "~24.19.5",
+    "@vscode/vsce": "~4.1.1",
+    "chalk": "~6.0.1",
+    "commander": "~15.1.0",
+    "uuid": "~14.0.3",
+    "vite": "~8.4.5",
+    "vitest": "~5.1.2"
   },
   "workspaces": [
     "packages/mml-langium",

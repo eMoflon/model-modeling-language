@@ -1,20 +1,20 @@
-import {createPromiseClient, PromiseClient} from "@connectrpc/connect";
+import {createClient, Client} from "@connectrpc/connect";
 import {
     ModelServerConstraints,
     ModelServerEdits,
     ModelServerManagement,
     ModelServerPattern,
     ModelServerVisualization
-} from "./generated/de/nexus/modelserver/ModelServer_connect.js";
+} from "./generated/de/nexus/modelserver/ModelServer_pb.js";
 import {createGrpcTransport} from "@connectrpc/connect-node";
 import * as vscode from "vscode";
 
 export type ClientCollection = {
-    managementClient: PromiseClient<typeof ModelServerManagement>,
-    patternClient: PromiseClient<typeof ModelServerPattern>,
-    constraintClient: PromiseClient<typeof ModelServerConstraints>,
-    editClient: PromiseClient<typeof ModelServerEdits>,
-    visualizationClient: PromiseClient<typeof ModelServerVisualization>
+    managementClient: Client<typeof ModelServerManagement>,
+    patternClient: Client<typeof ModelServerPattern>,
+    constraintClient: Client<typeof ModelServerConstraints>,
+    editClient: Client<typeof ModelServerEdits>,
+    visualizationClient: Client<typeof ModelServerVisualization>
 }
 
 export class ModelServerConnector {
@@ -28,17 +28,16 @@ export class ModelServerConnector {
 
     private initClients() {
         const transport = createGrpcTransport({
-            baseUrl: "http://localhost:9090",
-            httpVersion: "2"
+            baseUrl: "http://localhost:9090"
         });
 
         return {
-            managementClient: createPromiseClient(ModelServerManagement, transport),
-            patternClient: createPromiseClient(ModelServerPattern, transport),
-            constraintClient: createPromiseClient(ModelServerConstraints, transport),
-            editClient: createPromiseClient(ModelServerEdits, transport),
-            visualizationClient: createPromiseClient(ModelServerVisualization, transport)
-        } as ClientCollection
+            managementClient: createClient(ModelServerManagement, transport),
+            patternClient: createClient(ModelServerPattern, transport),
+            constraintClient: createClient(ModelServerConstraints, transport),
+            editClient: createClient(ModelServerEdits, transport),
+            visualizationClient: createClient(ModelServerVisualization, transport)
+        };
     }
 
     public async terminate(): Promise<void> {

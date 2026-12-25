@@ -13,6 +13,8 @@ import {
     isFunctionLoop,
     isInterface,
     isPackage,
+    isTypedVariable,
+    isVariableValueExpr,
     TypedVariable,
     Variable
 } from "./generated/ast.js";
@@ -124,20 +126,30 @@ export class ModelModelingLanguageUtils {
      * @param fr FunctionReturn to type
      */
     public static getFunctionReturnStatementType(fr: FunctionReturn): string {
-        if (fr.val != undefined && fr.var == undefined) {
-            if (ExprUtils.isEnumValueExpression(fr.val.val)) {
-                return this.getEnumValueExprEnumName((fr.val.val as EnumValueExpr)) ?? "unknown";
-            } else {
-                return ExprType.toMMLType(ExprUtils.getImplicitlyTypedValue(fr.val)) ?? "unknown";
+        const expression = fr.val.val;
+        if (ExprUtils.isEnumValueExpression(expression)) {
+            return this.getEnumValueExprEnumName(expression) ?? "unknown";
+        }
+
+        let variable: Variable | undefined;
+        if (isVariableValueExpr(expression)) {
+            variable = expression.val.ref;
+        } else if (ExprUtils.isFunctionVariableInvocationExpr(expression) && isTypedVariable(expression.val.ref)) {
+            variable = expression.val.ref;
+        }
+
+        if (variable != undefined) {
+            const typing = ExprUtils.getVariableTyping(variable);
+            if (typing.isValidPrimitive) {
+                return ExprType.toMMLType(typing.typeAsPrimitive) ?? "unknown";
             }
-        } else if (fr.val == undefined && fr.var != undefined && fr.var.ref != undefined) {
-            if (fr.var.ref.typing.dtype != undefined && fr.var.ref.typing.type == undefined) {
-                return fr.var.ref.typing.dtype;
-            } else if (fr.var.ref.typing.dtype == undefined && fr.var.ref.typing.type != undefined && fr.var.ref.typing.type.ref != undefined) {
-                return this.getQualifiedClassName(fr.var.ref.typing.type.ref, fr.var.ref.typing.type.ref.name);
+            if (typing.isValidReference && typing.typeAsAbstractElement != undefined) {
+                const type = typing.typeAsAbstractElement;
+                return this.getQualifiedClassName(type, type.name);
             }
         }
-        return "unknown";
+
+        return ExprType.toMMLType(ExprUtils.getImplicitlyTypedValue(fr.val)) ?? "unknown";
     }
 
     /**

@@ -1,5 +1,5 @@
 import {ExtensionCommand} from "./command-utils.js";
-import {LanguageClient} from "vscode-languageclient/node.js";
+import {LanguageClient} from "vscode-languageclient/node";
 import vscode from "vscode";
 import {ModelServerVisualServer} from "../model-server-visual-server.js";
 

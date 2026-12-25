@@ -28,7 +28,8 @@ With the help of Langium, four different products are provided:
 
 ## How to build
 
-Langium requires Node.js >=14 and npm >=7. Once you have those requirements installed, you can install the required node
+Building this project requires Node.js 24.22.3 or newer within version 24, or Node.js 26 or newer, and npm >=11.19.1.
+Node.js 25 is not supported by Vitest. Once you have those requirements installed, you can install the required node
 dependencies:
 
 ```shell
@@ -43,6 +44,18 @@ npm run build
 ```
 
 The language server and the CLI as well as the VSCode extension will be built.
+The build regenerates the Model Server gRPC bindings with Buf, replacing the contents of
+`packages/mml-langium/src/extension/generated`.
+
+### Build with Docker
+
+To build the extension without installing Node.js locally, run:
+
+```shell
+docker build --output type=local,dest=dist .
+```
+
+The generated VSIX will be written to `dist`.
 
 ## Using the CLI
 
@@ -52,7 +65,7 @@ errors are output by the CLI. The CLI can be executed with the following command
 to a single file or to a folder can be specified. In the latter case all containing MML files are included.
 
 ```shell
-./bin/cli <TARGET> generate
+node ./bin/cli.js <TARGET> generate
 ```
 
 ## Using the Language Server
@@ -64,10 +77,12 @@ VS, [etc.](https://microsoft.github.io/language-server-protocol/implementors/too
 the following command:
 
 ```shell
-node ./out/language-server/main.js --stdio
+node ./out/language/main.cjs --stdio
 ```
 
 ## Using the VSCode Extension
+The extension requires VS Code 1.149.0 or newer.
+
 Open the Extensions tab and click on the three dots to open the context menu.
 Select "Install from VSIX..." and select the generated MML-VSIX file. Now the MML plugin will be
 installed and used automatically for _.mml_ files.
@@ -167,7 +182,7 @@ Therefore, a negation should usually only be necessary for the modifiers `unique
 | derived    |             | Attribute, Reference | false   |
 | unique     |             | Attribute, Reference | true    |
 | ordered    |             | Attribute, Reference | true    |
-| id         |             | Attribute            | true    |
+| id         |             | Attribute            | false   |
 | resolve    |             | Reference            | false   |
 
 ### On the specification of instances

@@ -1,4 +1,5 @@
-import type {LangiumServices, Module, PartialLangiumServices} from 'langium';
+import type {Module} from 'langium';
+import type {LangiumServices, PartialLangiumServices} from 'langium/lsp';
 import {GraphConstraintLanguageValidator} from "./graph-constraint-language-validator.js";
 import {GraphConstraintLanguageCompletionProvider} from "./graph-constraint-language-completion-provider.js";
 import {GraphConstraintLanguageFormatter} from "./graph-constraint-language-formatter.js";

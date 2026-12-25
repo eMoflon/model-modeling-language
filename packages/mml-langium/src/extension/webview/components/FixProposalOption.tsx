@@ -6,9 +6,10 @@ import {
     FixVariant
 } from "../../generated/de/nexus/modelserver/ModelServerConstraints_pb.js";
 import React from "react";
-import {VSCodeButton, VSCodeTag} from "@vscode/webview-ui-toolkit/react";
+import {VSCodeButton, VSCodeTag} from "@vscode/webview-ui-toolkit/react/index.js";
 import {MatchInstance} from "./MatchInstance.js";
-import {EditChainRequest, EditRequest} from "../../generated/de/nexus/modelserver/ModelServerEditStatements_pb.js";
+import {EditChainRequest, EditChainRequestSchema, EditRequest} from "../../generated/de/nexus/modelserver/ModelServerEditStatements_pb.js";
+import {create} from "@bufbuild/protobuf";
 import {useModelServerEvaluationContext} from "./ModelServerEvaluationContext.js";
 
 export function FixProposalOption(props: { proposal: FixProposal; }) {
@@ -57,7 +58,7 @@ export function FixProposalOption(props: { proposal: FixProposal; }) {
         } else {
             console.log(JSON.stringify(selectedVariant))
             const repairStatements: EditRequest[] = selectedVariant.statements.filter(x => x.stmt.case == "edit").map(x => x.stmt.value as EditRequest);
-            const chainRequest: EditChainRequest = new EditChainRequest({edits: repairStatements});
+            const chainRequest: EditChainRequest = create(EditChainRequestSchema, {edits: repairStatements});
             evalContext.requestModelEdit(chainRequest);
         }
     }
@@ -85,7 +86,7 @@ export function FixProposalOption(props: { proposal: FixProposal; }) {
 
             }
         }
-        const chainRequest: EditChainRequest = new EditChainRequest({edits: repairStatements});
+        const chainRequest: EditChainRequest = create(EditChainRequestSchema, {edits: repairStatements});
         evalContext.requestModelEdit(chainRequest);
     }
 

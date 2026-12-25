@@ -1,7 +1,5 @@
-import {Uri} from "vscode";
-
 export type GclSerializerRequest = {
-    readonly uri: Uri;
+    readonly uri: string;
 }
 
 export type GclSerializerResponse = {

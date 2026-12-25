@@ -1,6 +1,6 @@
 import React, {MouseEventHandler} from "react"
 import {ConstraintAssertion} from "../../generated/de/nexus/modelserver/ModelServerConstraints_pb.js";
-import {VSCodeButton, VSCodeTag} from "@vscode/webview-ui-toolkit/react";
+import {VSCodeButton, VSCodeTag} from "@vscode/webview-ui-toolkit/react/index.js";
 import "./AssertionContainer.css";
 import {FixProposalOptionContainer} from "./FixProposalOptionContainer.js";
 

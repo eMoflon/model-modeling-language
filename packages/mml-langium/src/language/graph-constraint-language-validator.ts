@@ -1,4 +1,4 @@
-import {getDocument, LangiumDocument, URI, ValidationAcceptor, ValidationChecks} from 'langium';
+import {AstUtils, URI, ValidationAcceptor, ValidationChecks} from 'langium';
 import {GraphConstraintLanguageServices} from "./graph-constraint-language-module.js";
 import {
     AbstractElement,
@@ -53,6 +53,8 @@ import {
 import {ModelModelingLanguageUtils} from "./model-modeling-language-utils.js";
 import {ExprType, ExprUtils} from "./expr-utils.js";
 import {ScopingUtils} from "./scoping-utils.js";
+
+const {getDocument} = AstUtils;
 
 /**
  * Register custom validation checks.
@@ -275,8 +277,10 @@ export class GraphConstraintLanguageValidator {
     checkReferenceModelIsSupported(refModel: ReferencedModelStatement, accept: ValidationAcceptor) {
         const documentUri: URI = getDocument(refModel).uri;
         const importedDocURI: URI | undefined = ModelModelingLanguageUtils.resolveRelativeModelImport(refModel.path, documentUri);
-        if (importedDocURI != undefined && this.services.shared.workspace.LangiumDocuments.hasDocument(importedDocURI)) {
-            const importedDocument: LangiumDocument = this.services.shared.workspace.LangiumDocuments.getOrCreateDocument(importedDocURI);
+        const importedDocument = importedDocURI != undefined
+            ? this.services.shared.workspace.LangiumDocuments.getDocument(importedDocURI)
+            : undefined;
+        if (importedDocument != undefined) {
             const importedRoot: Model = importedDocument.parseResult.value as Model;
             if (importedRoot.packages.length > 1) {
                 accept('error', `GCL does not currently support MML files that define multiple top-level packages!`, {

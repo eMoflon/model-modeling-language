@@ -1,7 +1,7 @@
 import {CircularSuccessIndicator} from "./CircularProgressIndicator.js";
 import * as React from "react";
 import "./ModelServerEvaluationSummary.css";
-import {VSCodeButton} from "@vscode/webview-ui-toolkit/react";
+import {VSCodeButton} from "@vscode/webview-ui-toolkit/react/index.js";
 import {ModelServerEvaluationCtxt, useModelServerEvaluationContext} from "./ModelServerEvaluationContext.js";
 
 export function ModelServerEvaluationSummary() {

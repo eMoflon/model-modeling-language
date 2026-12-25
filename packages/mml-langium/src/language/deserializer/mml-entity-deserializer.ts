@@ -1,4 +1,4 @@
-import {expandToNode as toNode, type Generated, joinToNode as join} from "langium";
+import {expandToNode as toNode, type Generated, joinToNode as join} from "langium/generate";
 import {
     AbstractClassEntity,
     AttributeEntity,

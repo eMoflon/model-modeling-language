@@ -1,4 +1,4 @@
-import {AstNode, AstNodeLocator, getDocument, Reference} from "langium";
+import {AstNode, AstNodeLocator, AstUtils, Reference} from "langium";
 
 /**
  * The MmlReferenceStorage stores and resolves ids of ast nodes
@@ -41,7 +41,7 @@ export class GclReferenceStorage {
     }
 
     public getNodeReferenceId(node: AstNode): string {
-        const doc = getDocument(node);
+        const doc = AstUtils.getDocument(node);
         const path = this._astLocator.getAstNodePath(node);
         return doc.uri.path + node.$type + path;
     }

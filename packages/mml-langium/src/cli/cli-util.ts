@@ -1,6 +1,6 @@
-import type {AstNode, LangiumDocument, LangiumServices} from 'langium';
+import type {AstNode, LangiumDocument} from 'langium';
+import type {LangiumServices} from 'langium/lsp';
 import {URI} from 'langium';
-import chalk from 'chalk';
 import * as path from 'node:path';
 import * as fs from 'node:fs';
 
@@ -9,8 +9,7 @@ import * as fs from 'node:fs';
  */
 export enum GeneratorTargetType {
     FILE,
-    DIRECTORY,
-    UNKNOWN
+    DIRECTORY
 }
 
 /**
@@ -19,8 +18,7 @@ export enum GeneratorTargetType {
  */
 export function getTargetType(targetName: string): GeneratorTargetType {
     if (!fs.existsSync(targetName)) {
-        console.error(chalk.red(`Target ${targetName} does not exist.`));
-        return GeneratorTargetType.UNKNOWN
+        throw new Error(`Target ${targetName} does not exist.`);
     }
     if (fs.lstatSync(targetName).isDirectory()) {
         return GeneratorTargetType.DIRECTORY
@@ -73,35 +71,33 @@ export async function extractDocuments(fileNames: string[], services: LangiumSer
     const documents: LangiumDocument[] = []
     for (const fileName of fileNames) {
         if (!extensions.includes(path.extname(fileName))) {
-            console.error(chalk.yellow(`Please choose a file with one of these extensions: ${extensions}.`));
-            process.exit(1);
+            throw new Error(`Please choose a file with one of these extensions: ${extensions}.`);
         }
 
         if (!fs.existsSync(fileName)) {
-            console.error(chalk.red(`File ${fileName} does not exist.`));
-            process.exit(1);
+            throw new Error(`File ${fileName} does not exist.`);
         }
 
-        const document = services.shared.workspace.LangiumDocuments.getOrCreateDocument(URI.file(path.resolve(fileName)));
+        const document = await services.shared.workspace.LangiumDocuments.getOrCreateDocument(URI.file(path.resolve(fileName)));
         documents.push(document)
     }
 
     await services.shared.workspace.DocumentBuilder.build(documents, {validation: true});
 
-    let containsError = false;
+    const validationErrorMessages: string[] = [];
     for (const document of documents) {
         const validationErrors = (document.diagnostics ?? []).filter(e => e.severity === 1);
         if (validationErrors.length > 0) {
-            console.error(chalk.red(`There are validation errors in document ${document.uri.toString()}:`));
+            validationErrorMessages.push(`There are validation errors in document ${document.uri.toString()}:`);
             for (const validationError of validationErrors) {
-                console.error(chalk.red(
+                validationErrorMessages.push(
                     `line ${validationError.range.start.line + 1}: ${validationError.message} [${document.textDocument.getText(validationError.range)}]`
-                ));
+                );
             }
         }
     }
-    if (containsError) {
-        process.exit(1);
+    if (validationErrorMessages.length > 0) {
+        throw new Error(validationErrorMessages.join('\n'));
     }
 
     return documents;
@@ -137,9 +133,9 @@ interface FilePathData {
  * @param destination (optional) destination
  */
 export function extractDestinationAndName(filePath: string, destination: string | undefined): FilePathData {
-    filePath = path.basename(filePath, path.extname(filePath)).replace(/[.-]/g, '');
+    const name = path.basename(filePath, path.extname(filePath));
     return {
         destination: destination ?? path.join(path.dirname(filePath), 'generated'),
-        name: path.basename(filePath)
+        name
     };
 }

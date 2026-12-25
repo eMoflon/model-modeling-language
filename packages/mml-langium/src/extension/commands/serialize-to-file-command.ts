@@ -1,5 +1,5 @@
 import {ExtensionCommand, getSerializedWorkspace, writeSerializedWorkspaceToFile} from "./command-utils.js";
-import {LanguageClient} from "vscode-languageclient/node.js";
+import {LanguageClient} from "vscode-languageclient/node";
 import * as vscode from "vscode";
 import {showUIMessage} from "../../shared/NotificationUtil.js";
 import {MessageType} from "../../shared/MmlNotificationTypes.js";
@@ -19,7 +19,9 @@ export class SerializeToFileCommand extends ExtensionCommand {
             } else {
                 showUIMessage(MessageType.ERROR, value.data);
             }
-        })
+        }).catch(error => {
+            showUIMessage(MessageType.ERROR, `Could not serialize workspace: ${error instanceof Error ? error.message : String(error)}`);
+        });
     }
 
 }

@@ -1,9 +1,8 @@
 import {
     AstNodeDescription,
+    AstUtils,
     DefaultScopeProvider,
     EMPTY_SCOPE,
-    getContainerOfType,
-    getDocument,
     MapScope,
     ReferenceInfo,
     Scope,
@@ -52,6 +51,8 @@ import {GraphConstraintLanguageServices} from "./graph-constraint-language-modul
 import {ScopingUtils} from "./scoping-utils.js";
 import {ModelModelingLanguageUtils} from "./model-modeling-language-utils.js";
 import {ExprUtils} from "./expr-utils.js";
+
+const {getContainerOfType, getDocument} = AstUtils;
 
 /**
  * The ScopeProvider searches scopes and is used to calculate custom scopes for individual

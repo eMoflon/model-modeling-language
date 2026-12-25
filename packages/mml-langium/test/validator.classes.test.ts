@@ -212,8 +212,8 @@ describe('Class validator tests', () => {
         `);
 
         expect(validationResult.diagnostics.length).toEqual(2);
-        expectErrorCode(validationResult, 0).toEqual(IssueCodes.InvalidMultiplicity);
-        expectErrorCode(validationResult, 1).toEqual(IssueCodes.OppositeAnnotationMissing);
+        expectErrorCode(validationResult, 0).toEqual(IssueCodes.OppositeAnnotationMissing);
+        expectErrorCode(validationResult, 1).toEqual(IssueCodes.InvalidMultiplicity);
     });
 
     test('Validator should notice invalid multiplicities 2', async () => {
@@ -228,8 +228,8 @@ describe('Class validator tests', () => {
         `);
 
         expect(validationResult.diagnostics.length).toEqual(2);
-        expectErrorCode(validationResult, 0).toEqual(IssueCodes.InvalidMultiplicity);
-        expectErrorCode(validationResult, 1).toEqual(IssueCodes.OppositeAnnotationMissing);
+        expectErrorCode(validationResult, 0).toEqual(IssueCodes.OppositeAnnotationMissing);
+        expectErrorCode(validationResult, 1).toEqual(IssueCodes.InvalidMultiplicity);
     });
 
     test('Validator should notice invalid multiplicities 3', async () => {
@@ -244,8 +244,8 @@ describe('Class validator tests', () => {
         `);
 
         expect(validationResult.diagnostics.length).toEqual(2);
-        expectErrorCode(validationResult, 0).toEqual(IssueCodes.InvalidMultiplicity);
-        expectErrorCode(validationResult, 1).toEqual(IssueCodes.OppositeAnnotationMissing);
+        expectErrorCode(validationResult, 0).toEqual(IssueCodes.OppositeAnnotationMissing);
+        expectErrorCode(validationResult, 1).toEqual(IssueCodes.InvalidMultiplicity);
     });
 
     test('Validator should notice missing opposites opposite annotation', async () => {
@@ -262,8 +262,8 @@ describe('Class validator tests', () => {
         `);
 
         expect(validationResult.diagnostics.length).toEqual(2);
-        expectErrorCode(validationResult, 0).toEqual(IssueCodes.OppositeAnnotationMissing);
-        expectErrorCode(validationResult, 1).toEqual(IssueCodes.OppositesOppositeAnnotationMissing);
+        expectErrorCode(validationResult, 0).toEqual(IssueCodes.OppositesOppositeAnnotationMissing);
+        expectErrorCode(validationResult, 1).toEqual(IssueCodes.OppositeAnnotationMissing);
     });
 
     test('Validator should notice non-matching opposite annotations', async () => {

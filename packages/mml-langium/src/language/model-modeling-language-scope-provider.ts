@@ -1,11 +1,9 @@
 import {
     AstNode,
     AstNodeDescription,
+    AstUtils,
     DefaultScopeProvider,
     EMPTY_SCOPE,
-    getContainerOfType,
-    getDocument,
-    LangiumDocument,
     MapScope,
     ReferenceInfo,
     Scope,
@@ -40,12 +38,15 @@ import {
     isMacroAttributeStatement,
     isModel,
     isQualifiedValueExpr,
+    isVariableValueExpr,
     TypedVariable,
     Variable
 } from "./generated/ast.js";
 import {ModelModelingLanguageServices} from "./model-modeling-language-module.js";
 import {ModelModelingLanguageUtils} from "./model-modeling-language-utils.js";
 import {ScopingUtils} from "./scoping-utils.js";
+
+const {getContainerOfType, getDocument} = AstUtils;
 
 /**
  * The ScopeProvider searches scopes and is used to calculate custom scopes for individual
@@ -138,13 +139,12 @@ export class ModelModelingLanguageScopeProvider extends DefaultScopeProvider {
                 }
                 return EMPTY_SCOPE;
             }
-        } else if (isFunctionReturn(context.container)) {
-            if (context.property === "var") {
-                return ScopingUtils.computeCustomScope(this.getLocalInstanceVariablesInScope(context.container), this.descriptions, x => this.nameProvider.getName(x), x => x, this.createScope);
-            }
-        } else if (isFunctionArgument(context.container)) {
-            if (context.property === "ref") {
-                return ScopingUtils.computeCustomScope(this.getLocalInstanceVariablesInScope(context.container), this.descriptions, x => this.nameProvider.getName(x), x => x, this.createScope);
+        } else if (isVariableValueExpr(context.container) && context.property === "val") {
+            const functionArgument = getContainerOfType(context.container, isFunctionArgument);
+            const functionReturn = getContainerOfType(context.container, isFunctionReturn);
+            const functionScope = functionArgument ?? functionReturn;
+            if (functionScope != undefined) {
+                return ScopingUtils.computeCustomScope(this.getLocalInstanceVariablesInScope(functionScope), this.descriptions, x => this.nameProvider.getName(x), x => x, this.createScope);
             }
         } else if (isEnumValueExpr(context.container)) {
             //console.log(`[EVExp] isEnumValue | ${context.property}`);
@@ -265,11 +265,11 @@ export class ModelModelingLanguageScopeProvider extends DefaultScopeProvider {
 
     getAstNodeByPath(nodeDescription: AstNodeDescription): AstNode | undefined {
         const targetDocUri: URI = nodeDescription.documentUri;
-        if (!this.services.shared.workspace.LangiumDocuments.hasDocument(targetDocUri)) {
+        const targetDoc = this.services.shared.workspace.LangiumDocuments.getDocument(targetDocUri);
+        if (!targetDoc) {
             console.error("This document is not managed by langium services!")
             return undefined;
         }
-        const targetDoc: LangiumDocument = this.services.shared.workspace.LangiumDocuments.getOrCreateDocument(targetDocUri);
         return this.services.workspace.AstNodeLocator.getAstNode(targetDoc.parseResult.value, nodeDescription.path);
     }
 

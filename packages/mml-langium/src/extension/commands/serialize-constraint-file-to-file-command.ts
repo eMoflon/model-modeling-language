@@ -3,7 +3,7 @@ import {
     getSerializedConstraintDocument,
     writeSerializedConstraintDocToFile
 } from "./command-utils.js";
-import {LanguageClient} from "vscode-languageclient/node.js";
+import {LanguageClient} from "vscode-languageclient/node";
 import * as vscode from "vscode";
 import {showUIMessage} from "../../shared/NotificationUtil.js";
 import {MessageType} from "../../shared/MmlNotificationTypes.js";
@@ -30,7 +30,7 @@ export class SerializeConstraintFileToFileCommand extends ExtensionCommand {
         }
 
         const request: GclSerializerRequest = {
-            uri: selection
+            uri: selection.toString()
         };
 
         getSerializedConstraintDocument(this.client, request).then(value => {
@@ -39,6 +39,8 @@ export class SerializeConstraintFileToFileCommand extends ExtensionCommand {
             } else {
                 showUIMessage(MessageType.ERROR, value.data);
             }
+        }).catch(error => {
+            showUIMessage(MessageType.ERROR, `Could not serialize constraint file: ${error instanceof Error ? error.message : String(error)}`);
         });
     }
 

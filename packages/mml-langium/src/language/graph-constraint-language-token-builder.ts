@@ -1,10 +1,11 @@
-import {DefaultTokenBuilder, GrammarAST, isTokenTypeArray} from "langium";
+import {GrammarAST, isTokenTypeArray} from "langium";
 import {IMultiModeLexerDefinition, TokenType, TokenVocabulary} from "chevrotain";
+import {ContextualKeywordTokenBuilder} from "./contextual-keyword-token-builder.js";
 
 const REGULAR_MODE = 'regular_mode';
 const TEMPLATE_MODE = 'template_mode';
 
-export class GraphConstraintLanguageTokenBuilder extends DefaultTokenBuilder {
+export class GraphConstraintLanguageTokenBuilder extends ContextualKeywordTokenBuilder {
 
     override buildTokens(grammar: GrammarAST.Grammar, options?: { caseInsensitive?: boolean }): TokenVocabulary {
         const tokenTypes = super.buildTokens(grammar, options);

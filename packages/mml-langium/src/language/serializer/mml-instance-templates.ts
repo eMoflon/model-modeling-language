@@ -20,7 +20,6 @@ import {
     MacroAttributeStatement,
     MacroInstance,
     Model,
-    Variable
 } from "../generated/ast.js";
 import {MmlSerializerContext} from "./mml-serializer-context.js";
 import {zip} from "./utils.js";
@@ -38,13 +37,7 @@ function executeMacroCall(macroCall: FunctionMacroCall, referenceStorage: MmlRef
         const macro: IMacro = macroCall.macro.ref;
         const zipped = zip(macroCall.args, macro.parameter);
         zipped.forEach(value => {
-            if (value[0].value != undefined && value[0].ref == undefined) {
-                innerContext.storeValue(value[1], outerContext.evaluateArithExpr(value[0].value))
-            } else if (value[0].value == undefined && value[0].ref != undefined && value[0].ref.ref != undefined) {
-                const passedVariable: Variable = value[0].ref.ref;
-                const resolved: any = outerContext.resolve(passedVariable);
-                innerContext.storeValue(value[1], resolved);
-            }
+            innerContext.storeValue(value[1], outerContext.evaluateArithExpr(value[0].value))
         })
 
         macro.instances.forEach(inst => createInstance(inst, referenceStorage, innerContext, serializer, instanceRegistry));
@@ -59,20 +52,12 @@ function executeFunctionCall(functionCall: FunctionCall, referenceStorage: MmlRe
         const func: IFunction = functionCall.func.ref;
         const zipped = zip(functionCall.args, func.parameter);
         zipped.forEach(value => {
-            if (value[0].value != undefined && value[0].ref == undefined) {
-                innerContext.storeValue(value[1], outerContext.evaluateArithExpr(value[0].value))
-            } else if (value[0].value == undefined && value[0].ref != undefined && value[0].ref.ref != undefined) {
-                const passedVariable: Variable = value[0].ref.ref;
-                const resolved: any = outerContext.resolve(passedVariable);
-                innerContext.storeValue(value[1], resolved);
-            }
+            innerContext.storeValue(value[1], outerContext.evaluateArithExpr(value[0].value))
         });
 
         for (const stmt of func.statements) {
             if (isFunctionReturn(stmt)) {
-                if (stmt.var != undefined && stmt.var.ref != undefined) {
-                    innerContext.storeUnbindedValue(innerContext.resolve(stmt.var.ref));
-                } else if (stmt.val != undefined) {
+                if (stmt.val != undefined) {
                     innerContext.storeUnbindedValue(innerContext.evaluateArithExpr(stmt.val.val));
                 }
             } else {
@@ -174,15 +159,6 @@ class SerializedInstance {
 function createInstance(initializer: MacroInstance, referenceStorage: MmlReferenceStorage, context: MmlSerializerContext, serializer: SerializedInstance, instanceRegistry: MmlInstanceRegistry) {
     if (initializer.nInst != undefined && initializer.iVar == undefined) {
         context.storeValue(initializer.nInst, new ObjectInstance(initializer, referenceStorage, context, serializer, instanceRegistry));
-    } else if (initializer.nInst == undefined && initializer.iVar != undefined && initializer.iVar.ref != undefined) {
-        const objInstance: ObjectInstance = context.resolve(initializer.iVar.ref);
-        initializer.statements.forEach(stmt => {
-            if (isMacroAssignStatement(stmt)) {
-                objInstance.addReference(stmt, context, referenceStorage);
-            } else if (isMacroAttributeStatement(stmt)) {
-                objInstance.addAttribute(stmt, context, referenceStorage);
-            }
-        })
     }
 }
 

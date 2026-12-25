@@ -1,5 +1,5 @@
 import React from "react";
-import {VSCodeButton, VSCodeTag} from "@vscode/webview-ui-toolkit/react";
+import {VSCodeButton, VSCodeTag} from "@vscode/webview-ui-toolkit/react/index.js";
 import {
     FixProposalContainer,
     FixProposalContainerType

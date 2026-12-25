@@ -15,20 +15,28 @@ import {
 } from "../../language/generated/ast.js";
 import {
     EditChainRequest,
+    EditChainRequestSchema,
     EditCreateEdgeRequest,
+    EditCreateEdgeRequestSchema,
     EditCreateEdgeResponse,
     EditCreateNodeAttributeAssignment,
+    EditCreateNodeAttributeAssignmentSchema,
     EditCreateNodeRequest,
+    EditCreateNodeRequestSchema,
     EditCreateNodeResponse,
     EditDeleteAllEdgesRequest,
     EditDeleteAllEdgesResponse,
     EditDeleteEdgeRequest,
+    EditDeleteEdgeRequestSchema,
     EditDeleteEdgeResponse,
     EditDeleteNodeRequest,
+    EditDeleteNodeRequestSchema,
     EditDeleteNodeResponse,
     EditRequest,
+    EditRequestSchema,
     EditResponse,
     EditSetAttributeRequest,
+    EditSetAttributeRequestSchema,
     EditSetAttributeResponse,
     EditState,
     Node
@@ -37,6 +45,7 @@ import {ExprUtils} from "../../language/expr-utils.js";
 import {GMInterpreter, RunnerContext} from "./GMInterpreter.js";
 import {PostEditRequest, PostEditResponse} from "../generated/de/nexus/modelserver/ModelServerEdits_pb.js";
 import {ExportModelRequest, ExportModelResponse} from "../generated/de/nexus/modelserver/ModelServerManagement_pb.js";
+import {create} from "@bufbuild/protobuf";
 
 export class GMProtoMapper {
 
@@ -52,7 +61,7 @@ export class GMProtoMapper {
         } else if (isCreateNodeStatement(element)) {
             return GMProtoMapper.mapCreateNodeRequest(element);
         } else if (isGMChainStatement(element)) {
-            const req: EditChainRequest = new EditChainRequest();
+            const req: EditChainRequest = create(EditChainRequestSchema);
             req.edits = element.chain.map(x => GMProtoMapper.mapEditRequest(x) as EditRequest)
             return req;
         } else {
@@ -66,7 +75,7 @@ export class GMProtoMapper {
             throw new Error("Unable to determine target node!");
         }
 
-        const editSetAttrReq: EditSetAttributeRequest = new EditSetAttributeRequest();
+        const editSetAttrReq: EditSetAttributeRequest = create(EditSetAttributeRequestSchema);
         editSetAttrReq.node = targetNode;
         editSetAttrReq.attributeName = stmt.attr.name;
         if (ExprUtils.isEnumValueExpression(stmt.val) && stmt.val.val.ref != undefined) {
@@ -77,7 +86,7 @@ export class GMProtoMapper {
             throw new Error(`Unable to assign attribute value: ${stmt.attr.name}`);
         }
 
-        return new EditRequest(
+        return create(EditRequestSchema,
             {
                 request: {
                     case: "setAttributeRequest",
@@ -88,17 +97,17 @@ export class GMProtoMapper {
     }
 
     public static mapCreateNodeRequest(stmt: CreateNodeStatement): EditRequest {
-        const createNodeReq: EditCreateNodeRequest = new EditCreateNodeRequest();
+        const createNodeReq: EditCreateNodeRequest = create(EditCreateNodeRequestSchema);
         createNodeReq.tempId = stmt.nodeVar.name;
         createNodeReq.nodeType = stmt.nodeType;
         createNodeReq.assignments = stmt.assignments.map(x => {
-            const attrAssignment: EditCreateNodeAttributeAssignment = new EditCreateNodeAttributeAssignment();
+            const attrAssignment: EditCreateNodeAttributeAssignment = create(EditCreateNodeAttributeAssignmentSchema);
             attrAssignment.attributeName = x.attr.name;
             attrAssignment.attributeValue = `${x.val.value}`;
             return attrAssignment;
         }).map(x => x as EditCreateNodeAttributeAssignment);
 
-        return new EditRequest(
+        return create(EditRequestSchema,
             {
                 request: {
                     case: "createNodeRequest",
@@ -114,10 +123,10 @@ export class GMProtoMapper {
             throw new Error("Unable to determine node!");
         }
 
-        const deleteNodeReq: EditDeleteNodeRequest = new EditDeleteNodeRequest();
+        const deleteNodeReq: EditDeleteNodeRequest = create(EditDeleteNodeRequestSchema);
         deleteNodeReq.node = targetNode;
 
-        return new EditRequest(
+        return create(EditRequestSchema,
             {
                 request: {
                     case: "deleteNodeRequest",
@@ -137,12 +146,12 @@ export class GMProtoMapper {
             throw new Error("Unable to determine target node!");
         }
 
-        const createEdgeReq: EditCreateEdgeRequest = new EditCreateEdgeRequest();
+        const createEdgeReq: EditCreateEdgeRequest = create(EditCreateEdgeRequestSchema);
         createEdgeReq.startNode = fromNode;
         createEdgeReq.targetNode = toNode;
         createEdgeReq.referenceName = stmt.reference.name;
 
-        return new EditRequest(
+        return create(EditRequestSchema,
             {
                 request: {
                     case: "createEdgeRequest",
@@ -162,12 +171,12 @@ export class GMProtoMapper {
             throw new Error("Unable to determine target node!");
         }
 
-        const deleteEdgeReq: EditDeleteEdgeRequest = new EditDeleteEdgeRequest();
+        const deleteEdgeReq: EditDeleteEdgeRequest = create(EditDeleteEdgeRequestSchema);
         deleteEdgeReq.startNode = fromNode;
         deleteEdgeReq.targetNode = toNode;
         deleteEdgeReq.referenceName = stmt.reference.name;
 
-        return new EditRequest(
+        return create(EditRequestSchema,
             {
                 request: {
                     case: "deleteEdgeRequest",

@@ -1,4 +1,4 @@
-import {AstNodeDescription, DefaultScopeComputation, LangiumDocument, streamAllContents} from "langium";
+import {AstNodeDescription, AstUtils, DefaultScopeComputation, LangiumDocument} from "langium";
 import {isClass, isCReference, isEnum, isEnumEntry, isInterface, isPackage} from "./generated/ast.js";
 import {ModelModelingLanguageUtils} from "./model-modeling-language-utils.js";
 
@@ -9,9 +9,9 @@ import {ModelModelingLanguageUtils} from "./model-modeling-language-utils.js";
  */
 export class ModelModelingLanguageScopeComputation extends DefaultScopeComputation {
 
-    override async computeExports(document: LangiumDocument): Promise<AstNodeDescription[]> {
+    override async collectExportedSymbols(document: LangiumDocument): Promise<AstNodeDescription[]> {
         const exportedDescriptions: AstNodeDescription[] = [];
-        for (const childNode of streamAllContents(document.parseResult.value)) {
+        for (const childNode of AstUtils.streamAllContents(document.parseResult.value)) {
             if (isCReference(childNode)) {
                 const fullyQualifiedName = ModelModelingLanguageUtils.getFullyQualifiedRefName(childNode, childNode.name);
                 // `descriptions` is our `AstNodeDescriptionProvider` defined in `DefaultScopeComputation`

@@ -1,5 +1,5 @@
 import {ExtensionCommand} from "./command-utils.js";
-import {LanguageClient} from "vscode-languageclient/node.js";
+import {LanguageClient} from "vscode-languageclient/node";
 import vscode from "vscode";
 import {ModelServerGeneratorViewContainer} from "../views/model-server-generator-view-container.js";
 import {showUIMessage} from "../../shared/NotificationUtil.js";
@@ -41,6 +41,8 @@ export class StartModelServerCommand extends ExtensionCommand {
                 if (!res.success) {
                     showUIMessage(MessageType.ERROR, res.message)
                 }
+            }).catch(error => {
+                showUIMessage(MessageType.ERROR, `Could not start ModelServer: ${error instanceof Error ? error.message : String(error)}`);
             });
         }
     }

@@ -84,6 +84,48 @@ describe('Function validator tests', () => {
         expectErrorCode(validationResult, 0).toEqual(IssueCodes.FunctionReturnSignatureTypeMismatch);
     });
 
+    test('Validator should preserve return types of bare variables', async () => {
+        const validationResult = await getValidation(`
+        package A {
+            class B {
+            }
+            enum E {
+                X
+            }
+        }
+
+        function ReturnPrimitive(int value) returns int {
+            return value
+        }
+
+        function ReturnEnum(A.E value) returns A.E {
+            return value
+        }
+
+        function ReturnClass(A.B value) returns A.B {
+            return value
+        }
+        `);
+
+        expect(validationResult.diagnostics.length).toEqual(0);
+    });
+
+    test('Validator should report a return type mismatch for a bare variable', async () => {
+        const validationResult = await getValidation(`
+        package A {
+            class B {
+            }
+        }
+
+        function ReturnPrimitive(A.B value) returns int {
+            return value
+        }
+        `);
+
+        expect(validationResult.diagnostics.length).toEqual(1);
+        expectErrorCode(validationResult, 0).toEqual(IssueCodes.FunctionReturnSignatureTypeMismatch);
+    });
+
     test('Validator should notice missing macro call parameters', async () => {
         const validationResult = await getValidation(`
         package A {
@@ -259,6 +301,65 @@ describe('Function validator tests', () => {
 
         expect(validationResult.diagnostics.length).toEqual(1);
         expectErrorCode(validationResult, 0).toEqual(IssueCodes.FunctionCallArgumentLengthMismatch);
+    });
+
+    test('Validator should resolve variables in function argument expressions', async () => {
+        const validationResult = await getValidation(`
+        function F1(int x) {
+            F2(x + 1)
+        }
+
+        function F2(int y) {
+        }
+        `);
+
+        expect(validationResult.diagnostics.length).toEqual(0);
+    });
+
+    test('Validator should preserve types of bare variables passed to functions and macros', async () => {
+        const validationResult = await getValidation(`
+        package A {
+            class B {
+            }
+            enum E {
+                X
+            }
+        }
+
+        macro M[int count, A.E kind, A.B object] {
+        }
+
+        function Source(int count, A.E kind, A.B object) {
+            Consume(count, kind, object)
+            M[count, kind, object]
+        }
+
+        function Consume(int count, A.E kind, A.B object) {
+        }
+        `);
+
+        expect(validationResult.diagnostics.length).toEqual(0);
+    });
+
+    test('Validator should report a type mismatch for a bare class variable argument', async () => {
+        const validationResult = await getValidation(`
+        package A {
+            class B {
+            }
+            class C {
+            }
+        }
+
+        function Source(A.B object) {
+            Consume(object)
+        }
+
+        function Consume(A.C object) {
+        }
+        `);
+
+        expect(validationResult.diagnostics.length).toEqual(1);
+        expectErrorCode(validationResult, 0).toEqual(IssueCodes.FunctionCallArgumentTypeMismatch);
     });
 
     test('Validator should notice function call parameter type mismatch 1', async () => {

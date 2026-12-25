@@ -1,6 +1,7 @@
-import {AstNode, LangiumDocument, startLanguageServer, URI, UriUtils} from 'langium';
+import {URI, UriUtils} from 'langium';
+import {startLanguageServer} from 'langium/lsp';
 import {NodeFileSystem} from 'langium/node';
-import {createConnection, ProposedFeatures} from 'vscode-languageserver/node.js';
+import {createConnection, ProposedFeatures} from 'vscode-languageserver/node';
 import {ConstraintDocument, Model, Package} from "./generated/ast.js";
 import {serializeModel} from "./serializer/mml-serializer.js";
 import {MmlGeneratorRequest, SerializedDocument, SerializedWorkspace} from "../shared/MmlConnectorTypes.js";
@@ -50,8 +51,9 @@ connection.onRequest("model-modeling-language-get-serialized-workspace", (params
 
 connection.onRequest("graph-constraint-language-serialize-constraint-file", (params: GclSerializerRequest) => {
     return new Promise<GclSerializerResponse>(resolve => {
-        const castedUri: URI = URI.file(params.uri.fsPath);
-        if (!shared.workspace.LangiumDocuments.hasDocument(castedUri)) {
+        const castedUri: URI = URI.parse(params.uri);
+        const cLangiumDoc = shared.workspace.LangiumDocuments.getDocument(castedUri);
+        if (!cLangiumDoc) {
             resolve({
                 success: false,
                 data: "Unknown document",
@@ -60,7 +62,6 @@ connection.onRequest("graph-constraint-language-serialize-constraint-file", (par
             })
             return;
         } else {
-            const cLangiumDoc: LangiumDocument<AstNode> = shared.workspace.LangiumDocuments.getOrCreateDocument(castedUri);
             if (cLangiumDoc.diagnostics != undefined && cLangiumDoc.diagnostics.filter(x => x.severity == DiagnosticSeverity.Error).length > 0) {
                 resolve({
                     success: false,
@@ -74,8 +75,10 @@ connection.onRequest("graph-constraint-language-serialize-constraint-file", (par
             const cDoc: ConstraintDocument = cLangiumDoc.parseResult.value as ConstraintDocument;
             if (cDoc.model != undefined) {
                 const importedDocURI: URI | undefined = ModelModelingLanguageUtils.resolveRelativeModelImport(cDoc.model.path, cLangiumDoc.uri);
-                if (importedDocURI != undefined && shared.workspace.LangiumDocuments.hasDocument(importedDocURI)) {
-                    const importedDocument: LangiumDocument = shared.workspace.LangiumDocuments.getOrCreateDocument(importedDocURI);
+                const importedDocument = importedDocURI != undefined
+                    ? shared.workspace.LangiumDocuments.getDocument(importedDocURI)
+                    : undefined;
+                if (importedDocument != undefined) {
                     const importedRoot: Model = importedDocument.parseResult.value as Model;
                     const pckg: Package | undefined = importedRoot.packages.at(0);
                     if (pckg != undefined) {

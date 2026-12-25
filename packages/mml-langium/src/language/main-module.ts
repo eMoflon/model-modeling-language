@@ -4,8 +4,9 @@
  * terms of the MIT License, which is available in the project root.
  ******************************************************************************/
 
-import type {DefaultSharedModuleContext, LangiumSharedServices} from 'langium';
-import {createDefaultModule, createDefaultSharedModule, inject} from 'langium';
+import {inject} from 'langium';
+import type {DefaultSharedModuleContext, LangiumSharedServices} from 'langium/lsp';
+import {createDefaultModule, createDefaultSharedModule} from 'langium/lsp';
 import {
     GraphConstraintLanguageGeneratedModule,
     GraphManipulationLanguageGeneratedModule,
@@ -52,11 +53,9 @@ export function createMmlAndGclServices(context: DefaultSharedModuleContext): {
 } {
     const shared = inject(
         createDefaultSharedModule(context),
-        ModelModelingLanguageGeneratedSharedModule
+        ModelModelingLanguageGeneratedSharedModule,
+        {ServiceRegistry: (services) => new MainServiceRegistry(services)}
     );
-
-    // register custom ServiceRegistry to handle VSCode Notebooks
-    shared.ServiceRegistry = new MainServiceRegistry();
 
     const mmlServices = inject(
         createDefaultModule({shared}),

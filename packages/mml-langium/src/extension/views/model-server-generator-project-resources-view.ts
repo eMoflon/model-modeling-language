@@ -7,6 +7,7 @@ import {MessageType} from "../../shared/MmlNotificationTypes.js";
 import fs from "fs";
 import path from "node:path";
 import {ProjectResource, ProjectResourceType} from "./project-resource-item.js";
+import {PROJECT_RESOURCE_MIME, serializeProjectResources} from "./project-resource-transfer.js";
 
 export class ModelServerGeneratorProjectResourcesView extends ExtensionTreeView<ProjectResource> {
 
@@ -92,7 +93,7 @@ class ProjectResourcesDragAndDropController implements TreeDragAndDropController
     readonly dropMimeTypes: readonly string[];
 
     constructor() {
-        this.dragMimeTypes = ['application/vnd.code.tree.model-server-selected-resources'];
+        this.dragMimeTypes = [PROJECT_RESOURCE_MIME];
         this.dropMimeTypes = [];
     }
 
@@ -100,7 +101,12 @@ class ProjectResourcesDragAndDropController implements TreeDragAndDropController
         const filteredResources: ProjectResource[] = source.filter(x => x.resourceType != ProjectResourceType.DIRECTORY);
 
         if (filteredResources.length > 0) {
-            dataTransfer.set('application/vnd.code.tree.model-server-selected-resources', new vscode.DataTransferItem(filteredResources));
+            try {
+                dataTransfer.set(PROJECT_RESOURCE_MIME, new vscode.DataTransferItem(serializeProjectResources(filteredResources)));
+            } catch (error) {
+                console.error("Could not prepare project resources for dragging:", error);
+                showUIMessage(MessageType.ERROR, "Could not prepare ProjectResource for dragging!");
+            }
         }
     }
 }
