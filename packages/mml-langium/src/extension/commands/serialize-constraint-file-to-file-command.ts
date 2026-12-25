@@ -30,7 +30,7 @@ export class SerializeConstraintFileToFileCommand extends ExtensionCommand {
         }
 
         const request: GclSerializerRequest = {
-            uri: selection
+            uri: selection.toString()
         };
 
         getSerializedConstraintDocument(this.client, request).then(value => {

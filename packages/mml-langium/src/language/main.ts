@@ -51,7 +51,7 @@ connection.onRequest("model-modeling-language-get-serialized-workspace", (params
 
 connection.onRequest("graph-constraint-language-serialize-constraint-file", (params: GclSerializerRequest) => {
     return new Promise<GclSerializerResponse>(resolve => {
-        const castedUri: URI = URI.file(params.uri.fsPath);
+        const castedUri: URI = URI.parse(params.uri);
         const cLangiumDoc = shared.workspace.LangiumDocuments.getDocument(castedUri);
         if (!cLangiumDoc) {
             resolve({

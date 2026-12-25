@@ -55,7 +55,7 @@ export class ModelServerStarter {
             return {success: false, message: "Could not start ModelServer! CLI not found!"};
         }
 
-        const gclRequest: GclSerializerRequest = {uri: config.gc};
+        const gclRequest: GclSerializerRequest = {uri: config.gc.toString()};
         const gclResponse: GclSerializerResponse = await getSerializedConstraintDocument(this._client, gclRequest);
 
         if (!gclResponse.success) {
