@@ -32,6 +32,11 @@
     "vite": "~8.4.5",
     "vitest": "~5.1.2"
   },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "^11.0.8"
+    }
+  },
   "workspaces": [
     "packages/mml-langium",
     "packages/mml-sprotty"
